@@ -30,6 +30,7 @@ int hate_target_bass_post_note_on(uint8_t note, uint8_t velocity,
 int hate_target_bass_post_note_off(void);
 int hate_target_bass_post_params(const hate_target_bass_params *params);
 void hate_target_bass_set_muted(uint8_t muted);
+uint8_t hate_target_bass_peak_level(void);
 int hate_target_bass_render(int32_t *stereo_q23, unsigned frames, uint8_t running);
 uint8_t hate_target_bass_is_active(void);
 
