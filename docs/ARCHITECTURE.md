@@ -42,10 +42,15 @@ The reviewed FM-1 Core platform exposes 44.1 kHz, 128-frame stereo signed-Q23 bl
 
 ## LIVE interaction foundations
 
-- HOME → CLIPS, SEQ → PART MUTE, GLO → MIXER, each by one short tap.
+The current hardware-control contract is:
+
+- HOME → MIXER, SAVE → CLIPS / LAUNCH, SEQ → PART MUTE, each by one short tap from anywhere.
+- GLO → GLOBAL, EDIT → selected-track SOUND page.
+- ALGORITHM selects the active HATE track; PRESETS is the single sound-selection entry point.
 - 4 × 4 clip matrix, four main parts plus twelve provisional DRUM voice mutes, direct scene action.
-- Four encoder mixer bank routing.
-- These logical controls still require mapping to the target platform's actual physical scan codes and validation on the user's hardware revision.
+- Four encoder mixer-bank routing with persistent labels and values.
+
+The logical routes and scan-code translation are host-tested. Exact tactile discoverability, LED visibility and black-key scene assignments still require confirmation on the user's physical board revision.
 
 ## Visual system
 
@@ -54,6 +59,8 @@ The reviewed FM-1 Core platform exposes 44.1 kHz, 128-frame stereo signed-Q23 bl
 - Static legibility is the baseline; event-driven sprites are bounded and rendered outside audio interrupt context.
 - Dirty rectangles and small partial blits are preferred over continuous full-screen redraw.
 
-## Not implemented
+## Implementation status and open integration
 
-DX and SAMPLER engines, full four-track target graph, master FX, screen renderer integration, MIDI, persistence, target audio integration, .fwsc build and device validation remain open.
+DRUM, BASS, DX and SAMPLER each have target-side engine modules, bounded control/event queues and target render functions in the diagnostic build. Their presence in the link map does not prove that the complete product graph is integrated or that all performance targets are met.
+
+Still open: a unified four-track target mixer and routing graph, complete shared master/FX path, finished screen/UI integration, sample import and project persistence, MIDI workflows, measured audio deadline/CPU/stack headroom, and physical FM-1 validation. The target .fwsc packaging path is operational; safe device installation is not yet validated.
