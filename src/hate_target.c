@@ -1892,17 +1892,41 @@ void groove_screen_control(void)
     update_mixer_meter_strip();
 }
 
-/* Target audio path: fixed-point DRUM, BASS, DX and SAMPLER renderers.
-   Runtime peak-block timing is reported on GLOBAL from FM-1 audio statistics.
-   PLAY runs the seeded groove at the selected tempo. */
+/* Target audio path: four fixed-point tracks accumulate into a wider
+   signed buffer. One final soft limiter owns the Q23 output boundary. */
+FM1_AUDIO_CODE static inline __attribute__((always_inline)) int32_t
+soft_clip_q23(int32_t sample)
+{
+    const int64_t limit = 8388607;
+    const int64_t knee = 6291455; /* 75%: preserve ordinary dynamics linearly */
+    const int64_t range = limit - knee;
+    int64_t magnitude = sample < 0 ? -(int64_t)sample : (int64_t)sample;
+    int64_t compressed;
+    if (magnitude <= knee) return sample;
+    {
+        int64_t excess = magnitude - knee;
+        compressed = knee + (excess * range) / (range + excess);
+    }
+    if (compressed > limit) compressed = limit;
+    return sample < 0 ? (int32_t)-compressed : (int32_t)compressed;
+}
+
 FM1_AUDIO_CODE int fm1_app_render(int32_t *output, unsigned frames)
 {
+    int result;
     if (!output || frames != FM1_BLOCK_FRAMES) return -1;
-    int result = hate_target_dsp_render(output, frames, g_playing);
+    result = hate_target_dsp_render(output, frames, g_playing);
     if (result < 0) return result;
     result = hate_target_bass_render(output, frames, g_playing);
     if (result < 0) return result;
     result = hate_target_dx_render(output, frames, g_playing);
     if (result < 0) return result;
-    return hate_target_sampler_render(output, frames, g_playing);
+    result = hate_target_sampler_render(output, frames, g_playing);
+    if (result < 0) return result;
+
+    /* Four individually bounded engines can sum beyond Q23. Limit only once,
+       after the complete track sum, so simultaneous hits cannot hard-clip. */
+    for (unsigned i = 0; i < frames * 2u; ++i)
+        output[i] = soft_clip_q23(output[i]);
+    return 0;
 }
