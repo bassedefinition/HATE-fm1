@@ -1623,8 +1623,6 @@ static void draw_sound(void)
 
 static void draw_global(void)
 {
-    uint16_t raw = g_controls.knob > 4095u ? 4095u : g_controls.knob;
-    uint8_t master = (uint8_t)(((uint32_t)raw * 127u + 2047u) / 4095u);
     uint32_t overruns = g_audio_overruns > 999u ? 999u : g_audio_overruns;
     uint32_t short_intervals = g_audio_short_intervals > 999u ? 999u : g_audio_short_intervals;
     char digits[4];
