@@ -4,7 +4,7 @@ Date: 2026-12-07. These decisions define constraints for prototypes; they do not
 
 ## ADR-001 — Independent product and application
 
-**Decision:** HATE remains a separate product and independent application. No reference firmware/other firmware/other firmware/other firmware/other firmware application source is imported.
+**Decision:** HATE remains a separate product and independent application. No external firmware application source is imported.
 
 **Reason:** HATE has its own track model, synthesis requirements and UI. Public behaviour and documentation can inform design without copying GPL application code.
 
@@ -117,7 +117,7 @@ Provisional mapping: HOME → CLIPS, SEQ → PART MUTE, GLO → MIXER. Physical 
 
 ## ADR-020 — reference firmware is the primary interaction and validation reference
 
-**Decision:** Use the user's reference firmware firmware (B5.27) as the primary reference for lessons already solved on the FM-1, especially where reference firmware corrected other firmware's navigation and workflow friction. HATE remains its own product: reuse proven principles and verified behaviour, not reference firmware's application source or its entire button map.
+**Decision:** Use verified FM-1 hardware behaviour and general instrument-design principles to guide HATE's navigation and workflow. Reuse broadly applicable interaction ideas, not another application's source code or exact screen map.
 
 **Transfer into HATE:**
 
