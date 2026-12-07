@@ -1072,11 +1072,16 @@ static void draw_header(void)
                        g_ui.view == HATE_UI_MIXER ? "MIXER" :
                        g_ui.view == HATE_UI_GLOBAL ? "GLOBAL" :
                        g_ui.view == HATE_UI_SOUND ? "SOUND" : "STUDIO";
+    char tempo[8];
     fm1_screen_fill(0u, 0u, FM1_SCREEN_WIDTH, FM1_SCREEN_HEIGHT, C_BG);
     fm1_screen_fill(0u, 0u, FM1_SCREEN_WIDTH, 3u, C_CYAN);
     draw_text(9u, 8u, "HATE", 2u, C_WHITE, C_BG);
     draw_text(76u, 17u, view, 1u, C_CYAN, C_BG);
-    draw_text(177u, 17u, "120 BPM", 1u, C_MUTED, C_BG);
+    tempo[0] = (char)('0' + g_tempo_bpm / 100u);
+    tempo[1] = (char)('0' + (g_tempo_bpm / 10u) % 10u);
+    tempo[2] = (char)('0' + g_tempo_bpm % 10u);
+    tempo[3] = ' '; tempo[4] = 'B'; tempo[5] = 'P'; tempo[6] = 'M'; tempo[7] = 0;
+    draw_text(177u, 17u, tempo, 1u, C_MUTED, C_BG);
     if (g_playing) draw_text(177u, 8u, "PLAY", 1u, C_LIME, C_BG);
     fm1_screen_fill(8u, 38u, 224u, 1u, C_PANEL_2);
     draw_text(10u, 44u, g_message, 1u, C_MUTED, C_BG);
