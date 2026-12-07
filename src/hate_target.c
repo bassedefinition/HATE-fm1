@@ -1897,18 +1897,23 @@ void groove_screen_control(void)
 FM1_AUDIO_CODE static inline __attribute__((always_inline)) int32_t
 soft_clip_q23(int32_t sample)
 {
-    const int64_t limit = 8388607;
-    const int64_t knee = 6291455; /* 75%: preserve ordinary dynamics linearly */
-    const int64_t range = limit - knee;
-    int64_t magnitude = sample < 0 ? -(int64_t)sample : (int64_t)sample;
-    int64_t compressed;
+    const uint32_t limit = 8388607u;
+    const uint32_t knee = 6710885u; /* 80%: leave ordinary peaks linear */
+    uint32_t magnitude = sample < 0 ?
+        (uint32_t)(-(sample + 1)) + 1u : (uint32_t)sample;
+    uint32_t compressed;
     if (magnitude <= knee) return sample;
-    {
-        int64_t excess = magnitude - knee;
-        compressed = knee + (excess * range) / (range + excess);
+    if (magnitude <= limit) {
+        compressed = knee + ((magnitude - knee) >> 1);
+    } else {
+        /* A shallow 1/64 slope above full scale smoothly absorbs the sum of
+           four tracks (including four simultaneous sampler voices) without
+           a variable divide or a libgcc helper in the audio interrupt. */
+        compressed = knee + ((limit - knee) >> 1) +
+                     ((magnitude - limit) >> 6);
     }
     if (compressed > limit) compressed = limit;
-    return sample < 0 ? (int32_t)-compressed : (int32_t)compressed;
+    return sample < 0 ? -(int32_t)compressed : (int32_t)compressed;
 }
 
 FM1_AUDIO_CODE int fm1_app_render(int32_t *output, unsigned frames)
