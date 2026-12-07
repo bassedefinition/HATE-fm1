@@ -300,8 +300,6 @@ int hate_target_sampler_post_params(uint8_t slot, uint8_t level,
     sampler_param_mode[head] = mode;
     sampler_param_attack[head] = attack;
     sampler_param_release[head] = release;
-    sampler_param_attack[head] = attack;
-    sampler_param_release[head] = release;
     sampler_param_head = next;
     return 0;
 }
