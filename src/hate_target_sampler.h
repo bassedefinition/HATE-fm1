@@ -29,6 +29,7 @@ uint16_t hate_target_sampler_slot_length(uint8_t slot);
 int hate_target_sampler_preview(uint8_t slot, uint8_t bucket,
                                 uint8_t buckets, int16_t *minimum,
                                 int16_t *maximum);
+/* Adds this track to a wide signed accumulator; the app hook owns final Q23 limiting. */
 int hate_target_sampler_render(int32_t *stereo_q23, unsigned frames,
                                uint8_t running);
 
