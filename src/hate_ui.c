@@ -162,7 +162,7 @@ hate_ui_action hate_ui_turn_encoder(hate_ui_state *ui, hate_ui_encoder encoder,
 
     if (ui->view == HATE_UI_SOUND) {
         if (ui->focused_track == HATE_UI_TRACKS - 1u && encoder == HATE_UI_ENC_K4) {
-            ui->focused_sampler_slot = wrap_index(ui->focused_sampler_slot, delta, 4u);
+            ui->focused_sampler_slot = wrap_index(ui->focused_sampler_slot, delta, HATE_UI_MIX_BANKS);
             return action(HATE_UI_ACT_SAMPLER_SLOT_FOCUS, ui->focused_sampler_slot, 0u, 0);
         }
         if (ui->focused_track == HATE_UI_TRACKS - 1u &&
