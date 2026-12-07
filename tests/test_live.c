@@ -54,6 +54,10 @@ static void test_part_mute_and_drum_voice_mixer_flow(void)
     a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K4, -2);
     assert(a.type == HATE_UI_ACT_MIX_DRUM_DELTA);
     assert(a.index == 3u && a.subindex == HATE_UI_VOICE_DRIVE && a.value == -2);
+    assert(ui.mix_bank == HATE_UI_MIX_LEVEL);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, 2);
+    assert(a.type == HATE_UI_ACT_NONE);
+    assert(ui.mix_bank == HATE_UI_MIX_LEVEL);
 }
 
 int main(void)
