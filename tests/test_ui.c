@@ -228,7 +228,17 @@ static void test_sampler_sound_page_controls(void)
     a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K3, -4);
     assert(a.type == HATE_UI_ACT_SOUND_PARAM_DELTA && a.index == 2u &&
            a.subindex == 0u);
-    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, 3);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, 2);
+    assert(a.type == HATE_UI_ACT_SOUND_BANK_CHANGED && a.index == 2u);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K1, 4);
+    assert(a.type == HATE_UI_ACT_SOUND_PARAM_DELTA && a.index == 0u &&
+           a.subindex == 2u);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K2, -6);
+    assert(a.type == HATE_UI_ACT_SOUND_PARAM_DELTA && a.index == 1u &&
+           a.subindex == 2u);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K3, 1);
+    assert(a.type == HATE_UI_ACT_NONE);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, -1);
     assert(a.type == HATE_UI_ACT_SOUND_BANK_CHANGED && a.index == 1u);
     a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K1, 4);
     assert(a.type == HATE_UI_ACT_SOUND_PARAM_DELTA && a.index == 0u &&
@@ -236,7 +246,7 @@ static void test_sampler_sound_page_controls(void)
     a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K3, 1);
     assert(a.type == HATE_UI_ACT_SOUND_PARAM_DELTA && a.index == 2u &&
            a.subindex == 1u);
-    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, 1);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, -1);
     assert(a.type == HATE_UI_ACT_SOUND_BANK_CHANGED && a.index == 0u);
     a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K4, 3);
     assert(a.type == HATE_UI_ACT_SAMPLER_SLOT_FOCUS && a.index == 1u);
