@@ -7,6 +7,27 @@ static void record(void *user,const hate_event *e)
     capture *c=(capture *)user; assert(c->count<32u);
     c->tracks[c->count]=e->track;c->notes[c->count]=e->note;c->ticks[c->count]=e->tick;c->count++;
 }
+static void test_internal_clock_accumulator(void)
+{
+    uint32_t remainder = 0u;
+    uint64_t ticks = 0u;
+    assert(hate_clock_advance_ticks(1000u, 120u, &remainder) == 192u);
+    assert(remainder == 0u);
+    remainder = 0u;
+    for (unsigned i = 0; i < 1000u; ++i)
+        ticks += hate_clock_advance_ticks(1u, 120u, &remainder);
+    assert(ticks == 192u && remainder == 0u);
+    remainder = 0u;
+    assert(hate_clock_advance_ticks(1000u, 40u, &remainder) == 64u);
+    remainder = 0u;
+    assert(hate_clock_advance_ticks(1000u, 240u, &remainder) == 384u);
+    remainder = 0u;
+    ticks = hate_clock_advance_ticks(1000u, 120u, &remainder);
+    ticks += hate_clock_advance_ticks(1000u, 60u, &remainder);
+    assert(ticks == 288u && remainder == 0u);
+    assert(hate_clock_advance_ticks(1000u, 39u, &remainder) == 0u);
+}
+
 static void test_clip_launch_drives_pattern_scheduler(void)
 {
     hate_live l; capture c={0};
@@ -45,6 +66,7 @@ static void test_stop_cancels_stale_future_events(void)
 }
 int main(void)
 {
+    test_internal_clock_accumulator();
     test_clip_launch_drives_pattern_scheduler();
     test_stop_cancels_stale_future_events();
     puts("HATE LIVE clip-to-pattern integration tests passed");
