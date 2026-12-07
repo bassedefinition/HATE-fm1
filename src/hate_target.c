@@ -92,7 +92,6 @@ static uint8_t g_dx_gate_active, g_dx_gate_note, g_dx_params_valid;
 static uint64_t g_dx_gate_off_tick;
 static hate_target_dx_params g_dx_params_cache, g_dx_params_ui;
 static volatile uint8_t g_playing;
-static uint8_t g_recording;
 static const char *g_message = "READY";
 static uint8_t g_track_params[HATE_UI_TRACKS][16];
 static uint8_t g_drum_params[HATE_UI_DRUM_VOICES][3];
@@ -708,9 +707,9 @@ static void handle_ui_action(hate_ui_action action)
         start_pixel_fx(120u, 42u, g_playing ? C_LIME : C_MUTED);
         break;
     case HATE_UI_ACT_RECORD_TOGGLE:
-        g_recording ^= 1u;
-        g_message = g_recording ? "REC" : "REC OFF";
-        start_pixel_fx(120u, 42u, g_recording ? C_RED : C_MUTED);
+        /* MIDI capture/overdub is not implemented yet; never fake a REC state. */
+        g_message = "REC NOT READY";
+        start_pixel_fx(120u, 42u, C_MUTED);
         break;
     case HATE_UI_ACT_SAVE_REQUEST:
         g_message = "SAVE NOT READY";
@@ -1061,7 +1060,6 @@ static void draw_header(void)
     draw_text(76u, 17u, view, 1u, C_CYAN, C_BG);
     draw_text(177u, 17u, "120 BPM", 1u, C_MUTED, C_BG);
     if (g_playing) draw_text(177u, 8u, "PLAY", 1u, C_LIME, C_BG);
-    if (g_recording) draw_text(177u, 27u, "REC", 1u, C_RED, C_BG);
     fm1_screen_fill(8u, 38u, 224u, 1u, C_PANEL_2);
     draw_text(10u, 44u, g_message, 1u, C_MUTED, C_BG);
     if (g_ui.view == HATE_UI_CLIPS) {
