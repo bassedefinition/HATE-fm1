@@ -730,6 +730,8 @@ int main(void)
     for (unsigned tick = 0; tick < 100u; ++tick) sim_control_tick();
     assert(sim_audio_peak > 0u);
     assert(sim_audio_clipped_samples == 0u);
+    printf("four-engine mix: peak=%u / 8388608, Q23 rail hits=%u\\n",
+           sim_audio_peak, sim_audio_clipped_samples);
     save_ppm("build/ui-four-engine-mix.ppm");
     puts("HATE target UI and fixed-point audio proof tests passed");
     return 0;
