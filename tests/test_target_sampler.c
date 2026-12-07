@@ -23,6 +23,7 @@ static void test_factory_slots_render_and_bounds(void)
         assert(hate_target_sampler_post_trigger(slot, 110u) == 0);
         assert(hate_target_sampler_render(out, HATE_TARGET_SAMPLER_BLOCK_FRAMES, 1u) == 0);
         assert(any_signal(out, HATE_TARGET_SAMPLER_BLOCK_FRAMES * 2u));
+        assert(hate_target_sampler_peak_level() > 0u);
         for (unsigned i = 0; i < HATE_TARGET_SAMPLER_BLOCK_FRAMES * 2u; ++i)
             assert(out[i] >= -8388608 && out[i] <= 8388607);
     }
