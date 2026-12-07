@@ -74,7 +74,7 @@ Other core controls remain:
 - ALGORITHM: active track selection.
 - PRESETS: the single sound-selection entry point for the active track; four DRUM kits, four BASS presets, four DX presets and four factory SAMPLER banks are connected.
 - SELECT: LEVEL/PAN bank in MIXER; KIT/SOURCE/HIT/AMP/MIX banks in DRUM SOUND; SOUND/REGION/ENVELOPE banks in SAMPLER; OSCILLATOR/FILTER/ENVELOPE in BASS SOUND.
-- K1–K4: four simultaneous, persistently labelled parameters.
+- K1–K4: four simultaneous, persistently labelled parameters. In GLOBAL, K1 edits tempo (40–240 BPM) and K2 edits swing amount (0–100).
 - OCT− / OCT+: octave shift in note-playing contexts; no hidden role in LIVE essentials.
 
 ## 16-key performance grammar
