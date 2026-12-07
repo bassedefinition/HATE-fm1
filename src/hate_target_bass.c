@@ -399,10 +399,8 @@ FM1_AUDIO_CODE int hate_target_bass_render(int32_t *stereo_q23,
             if (left_peak > block_peak) block_peak = left_peak;
             if (right_peak > block_peak) block_peak = right_peak;
             int32_t right = stereo_q23[frame * 2u + 1u] + right_sample * 256;
-            if (left > 8388607) left = 8388607;
-            if (left < -8388608) left = -8388608;
-            if (right > 8388607) right = 8388607;
-            if (right < -8388608) right = -8388608;
+            /* Preserve headroom in the shared four-track accumulator. The
+               final FM-1 app hook applies one bounded Q23 soft limiter. */
             stereo_q23[frame * 2u] = left;
             stereo_q23[frame * 2u + 1u] = right;
         }
