@@ -1,4 +1,5 @@
 #include "fm1.h"
+#include "fm1_device.h"
 #include "fm1_app.h"
 #include "fm1_block.h"
 #include <assert.h>
@@ -13,6 +14,21 @@ uint32_t fm1_millis(void)
 {
     sim_time_ms += 10u;
     return sim_time_ms;
+}
+
+/* Synthetic stats exercise the GLOBAL diagnostics layout only. */
+void fm1_audio_stats_read(struct fm1_audio_stats *out)
+{
+    if (!out) return;
+    out->blocks = 100u;
+    out->short_intervals = 2u;
+    out->overruns = 0u;
+    out->peak_ticks = 40u;
+}
+
+uint32_t fm1_device_clock(void)
+{
+    return 44118u; /* yields a 128-tick block budget in this UI-only simulator */
 }
 
 void fm1_controls_init(void)
