@@ -38,6 +38,7 @@ The remainder is **not** a measurement of free runtime RAM. Stack high-water, al
 | BASS event / parameter queues | 128 / 104 bytes |
 | SAMPLER trigger and parameter queues | bounded 16-slot SPSC arrays |
 | Peak-meter state | four byte-sized engine peak holds; 8 bytes of UI cache/clock |
+| Global clock state | 3 bytes — 16-bit BPM and 8-bit swing |
 | SAMPLER UI parameters / cache | 32 / 32 bytes — eight byte-sized parameters per slot, including ATTACK and RELEASE |
 
 The sampler's four PCM slots are a deliberate fixed RAM budget. Sample import, persistence and larger sample storage are not yet part of the complete product workflow.
