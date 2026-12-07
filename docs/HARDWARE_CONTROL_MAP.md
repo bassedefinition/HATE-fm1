@@ -96,7 +96,7 @@ Main mixer default bank:
 - K3: DX level
 - K4: SAMPLER level
 
-SELECT rotates between clearly named parameter banks: LEVEL, PAN, SEND and (where useful) FILTER. The current bank is shown in the header; the bottom strip always shows each encoder's label, value and unit. No encoder may silently change role.
+SELECT currently toggles only the two banks routed on all four target tracks: LEVEL and PAN. SEND and per-track FILTER remain hidden until the shared FX/filter graph can apply them consistently. The current bank is shown in the header; the bottom strip always shows each encoder's label and value. No encoder may silently change role.
 
 For individual drum-voice editing, select a voice with the white-key matrix or K4. SOURCE exposes PITCH / NOISE / TONE, HIT exposes DECAY / PUNCH / CHOKE, AMP exposes LEVEL / PAN / DRIVE, and MIX exposes the shared DRUM bus LEVEL / PAN / FILTER. Controls without a DSP implementation are not presented as functional.
 
