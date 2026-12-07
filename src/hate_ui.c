@@ -162,7 +162,7 @@ hate_ui_action hate_ui_turn_encoder(hate_ui_state *ui, hate_ui_encoder encoder,
 
     if (ui->view == HATE_UI_SOUND) {
         if (ui->focused_track == HATE_UI_TRACKS - 1u && encoder == HATE_UI_ENC_K4) {
-            ui->focused_sampler_slot = wrap_index(ui->focused_sampler_slot, delta, HATE_UI_MIX_BANKS);
+            ui->focused_sampler_slot = wrap_index(ui->focused_sampler_slot, delta, 4u);
             return action(HATE_UI_ACT_SAMPLER_SLOT_FOCUS, ui->focused_sampler_slot, 0u, 0);
         }
         if (ui->focused_track == HATE_UI_TRACKS - 1u &&
@@ -204,7 +204,7 @@ hate_ui_action hate_ui_turn_encoder(hate_ui_state *ui, hate_ui_encoder encoder,
         if (ui->focused_drum_voice != HATE_UI_NO_DRUM_VOICE)
             return action(HATE_UI_ACT_NONE, 0u, 0u, 0);
         ui->mix_bank = (hate_ui_mix_bank)wrap_index((uint8_t)ui->mix_bank,
-                                                    delta, 4u);
+                                                    delta, HATE_UI_MIX_BANKS);
         return action(HATE_UI_ACT_MIX_BANK_CHANGED, (uint8_t)ui->mix_bank, 0u, 0);
     }
 
