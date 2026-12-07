@@ -47,6 +47,7 @@ static void test_all_algorithms_render(void)
         memset(out,0,sizeof(out));
         assert(hate_target_dx_render(out,HATE_TARGET_DX_MAX_FRAMES,1u)==0);
         assert(any_signal(out,HATE_TARGET_DX_MAX_FRAMES*2u));
+        assert(hate_target_dx_peak_level() > 0u);
         for(unsigned i=0;i<HATE_TARGET_DX_MAX_FRAMES*2u;i++)
             assert(out[i]>=-8388608&&out[i]<=8388607);
         assert(hate_target_dx_active_voices()==1u);
