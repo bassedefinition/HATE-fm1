@@ -53,7 +53,7 @@ The LIVE destinations use a concise one-tap physical grammar adapted to HATE's f
 | HOME | MIXER | The four-track mixer is the instrument's immediate home |
 | SAVE | CLIPS / LAUNCH | One short tap opens the clip launcher from anywhere |
 | SEQ | PART MUTE | One tap opens the four-track + twelve-voice mute matrix |
-| GLO | GLOBAL | Global tempo/clock and system status; not a duplicate mixer |
+| GLO | GLOBAL | Global tempo/swing, internal clock and system status |
 | EDIT | SOUND | Opens the selected track's sound editor; BASS, DRUM, DX and SAMPLER target pages are connected |
 | ALGORITHM encoder | Select DRUM / BASS / DX / SAMPLER | One global active-track selector |
 | PRESETS encoder | The sole sound-selection entry point for the active track | Four DRUM kits, four BASS/DX presets and four factory SAMPLER banks are connected |
@@ -83,7 +83,7 @@ The 16 white keys are the primary performance matrix. Their function is contextu
 
 - **CLIPS:** 4 tracks × 4 clip slots. A white key launches one clip, quantized to the configured boundary. The UI model has a direct logical scene-key action; the HAL maps four verified black keys to scenes only after the physical key map is checked.
 - **PART MUTE:** four main tracks plus up to twelve individual DRUM voices in one 4 × 4 matrix. The DRUM track mute is distinct from every individual drum-voice mute. If the selected DRUM architecture exposes more than twelve voices, the matrix pages through additional voices without changing the one-key mute action.
-- **MIXER:** the white keys select a channel or drum voice; K1–K4 control the four currently visible/focused mix parameters. On the main mixer, K1–K4 map directly to DRUM/BASS/DX/SAMPLER levels.
+- **MIXER:** the white keys select a channel or drum voice; K1–K4 control the four currently visible/focused mix parameters. On the main mixer, K1–K4 map to DRUM/BASS/DX/SAMPLER levels in the LEVEL bank and to their pans in the PAN bank.
 
 The black-key assignments outside scene launch are intentionally left unused in the first prototype. Do not overload every physical key merely because it exists.
 
@@ -91,10 +91,9 @@ The black-key assignments outside scene launch are intentionally left unused in 
 
 Main mixer default bank:
 
-- K1: DRUM level
-- K2: BASS level
-- K3: DX level
-- K4: SAMPLER level
+- LEVEL bank: K1 DRUM, K2 BASS, K3 DX, K4 SAMPLER level
+- PAN bank: the same encoders adjust each track's pan
+- GLOBAL: K1 tempo (40–240 BPM), K2 swing amount (0–100)
 
 SELECT currently toggles only the two banks routed on all four target tracks: LEVEL and PAN. SEND and per-track FILTER remain hidden until the shared FX/filter graph can apply them consistently. The current bank is shown in the header; the bottom strip always shows each encoder's label and value. No encoder may silently change role.
 
