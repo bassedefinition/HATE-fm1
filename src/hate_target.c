@@ -1036,12 +1036,9 @@ static void advance_live_clock(void)
 {
     uint32_t now = fm1_millis();
     uint32_t elapsed = now - g_clock_last_ms;
-    uint64_t scaled;
     g_clock_last_ms = now;
-    scaled = (uint64_t)elapsed * (uint64_t)g_tempo_bpm * 96u +
-             g_clock_remainder;
-    g_target_tick += scaled / 60000u;
-    g_clock_remainder = (uint32_t)(scaled % 60000u);
+    g_target_tick += hate_clock_advance_ticks(elapsed, g_tempo_bpm,
+                                               &g_clock_remainder);
     if (hate_live_advance(&g_live, g_target_tick, target_event, 0) < 0) {
         g_message = "LIVE ERROR";
         g_dirty = 1u;
