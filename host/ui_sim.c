@@ -47,6 +47,7 @@ static void sim_control_tick(void)
     memset(sim_audio_drain, 0, sizeof(sim_audio_drain));
     assert(fm1_app_render(sim_audio_drain, FM1_BLOCK_FRAMES) == 0);
     for (unsigned i = 0; i < FM1_BLOCK_WORDS; ++i) {
+        assert(sim_audio_drain[i] >= -8388608 && sim_audio_drain[i] <= 8388607);
         int64_t sample = sim_audio_drain[i];
         uint32_t magnitude = (uint32_t)(sample < 0 ? -sample : sample);
         if (magnitude > sim_audio_peak) sim_audio_peak = magnitude;
