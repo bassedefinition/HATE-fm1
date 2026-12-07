@@ -1,6 +1,6 @@
 # FM-1 resource budget — diagnostic snapshot
 
-**Snapshot:** 2026-12-07, target build with peak meters and sampler envelopes.  
+**Snapshot:** 2026-12-07, target build with peak meters, sampler envelopes, GLOBAL audio health and the shared four-engine Q23 limiter.  
 **Status:** linker-map audit PASS; this is a placement and static-size report, not a runtime performance certification.
 
 ## Artifact sizes
@@ -49,11 +49,11 @@ The sampler's four PCM slots are a deliberate fixed RAM budget. Sample import, p
 
 | Renderer | Code size in volatile RAM |
 |---|---:|
-| `fm1_app_render` | 80 bytes |
+| `fm1_app_render` | 104 bytes |
 | DRUM | 1,594 bytes |
-| BASS | 1,460 bytes |
-| DX | 770 bytes |
-| SAMPLER | 1,464 bytes |
+| BASS | 1,406 bytes |
+| DX | 712 bytes |
+| SAMPLER | 1,406 bytes |
 
 All four target render functions and the app render hook are present in the map and placed in the designated volatile-RAM code region. This proves placement, not that every worst-case block meets the audio deadline.
 
