@@ -1,6 +1,6 @@
 # HATE — LIVE UI specification
 
-**Status:** host-tested LIVE interaction model plus a target diagnostic UI/audio path. Geometry is 240 × 240 pixels. The target now connects seeded DRUM, BASS, DX and SAMPLER clips through a 120 BPM clock and 16th-note launch scheduler to four fixed-point engines; the complete shared mixer, sample import and persistence remain incomplete.
+**Status:** host-tested LIVE interaction model plus a target diagnostic UI/audio path. Geometry is 240 × 240 pixels. The target now connects seeded DRUM, BASS, DX and SAMPLER clips through an editable 40–240 BPM internal clock, global swing control and 16th-note launch scheduler to four fixed-point engines; the complete shared mixer, sample import and persistence remain incomplete.
 
 ## Shared screen grammar
 
@@ -43,7 +43,7 @@ One 4 × 4 matrix:
 
 ### GLOBAL — GLO short tap
 
-The current target diagnostic view reports the internal 120 BPM clock and physical MASTER-pot value. Tempo editing, external clock, MIDI configuration and project persistence are not yet implemented.
+The GLOBAL page exposes K1 tempo (40–240 BPM), K2 global swing amount (0–100) and the physical MASTER-pot value. The internal clock runs at 96 ticks per quarter note; tempo conversion stays in the control task. External clock, MIDI configuration and project persistence are not yet implemented.
 
 ### MIXER — HOME short tap
 
