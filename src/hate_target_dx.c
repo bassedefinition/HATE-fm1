@@ -378,10 +378,8 @@ FM1_AUDIO_CODE int hate_target_dx_render(int32_t *stereo_q23,unsigned frames,
             if(left_peak>block_peak)block_peak=left_peak;
             if(right_peak>block_peak)block_peak=right_peak;
             int32_t right=stereo_q23[frame*2u+1u]+right_sample*256;
-            if(left>8388607)left=8388607;
-            if(left< -8388608)left=-8388608;
-            if(right>8388607)right=8388607;
-            if(right< -8388608)right=-8388608;
+            /* Keep this track in the wider shared accumulator until the
+               final app-level limiter has seen all four engines. */
             stereo_q23[frame*2u]=left;
             stereo_q23[frame*2u+1u]=right;
         }
