@@ -95,7 +95,7 @@ static volatile uint8_t g_playing;
 static uint8_t g_recording;
 static const char *g_message = "READY";
 static uint8_t g_track_params[HATE_UI_TRACKS][16];
-static uint8_t g_drum_params[HATE_UI_DRUM_VOICES][4];
+static uint8_t g_drum_params[HATE_UI_DRUM_VOICES][3];
 static uint8_t g_dsp_voice_cache[HATE_UI_DRUM_VOICES][3];
 static uint8_t g_dsp_master_cache[3];
 static uint8_t g_sampler_params[HATE_TARGET_SAMPLER_SLOTS][6];
@@ -136,7 +136,7 @@ static const char *const drum_name[12] = {
     "HTOM", "RIM", "PERC1", "PERC2", "CYM", "AUX"
 };
 static const char *const mix_bank_name[4] = {"LEVEL", "PAN", "SEND", "FILTER"};
-static const char *const voice_param_name[4] = {"LEVEL", "PAN", "SEND", "TONE"};
+static const char *const voice_param_name[4] = {"LEVEL", "PAN", "TONE", "DRIVE"};
 
 static const uint8_t *glyph_for(char c)
 {
@@ -635,11 +635,19 @@ static void handle_ui_action(hate_ui_action action)
         break;
     }
     case HATE_UI_ACT_MIX_DRUM_DELTA:
-        if (action.index < HATE_UI_DRUM_VOICES && action.subindex < 4u)
-            g_drum_params[action.index][action.subindex] =
-                clamp_param((int)g_drum_params[action.index][action.subindex] + action.value);
-        if (action.subindex < 4u)
+        if (action.index < HATE_UI_DRUM_VOICES && action.subindex < 4u) {
+            if (action.subindex == HATE_UI_VOICE_DRIVE) {
+                g_drum_shape[action.index][4] =
+                    clamp_param((int)g_drum_shape[action.index][4] + action.value);
+            } else {
+                g_drum_params[action.index][action.subindex] =
+                    clamp_param((int)g_drum_params[action.index][action.subindex] +
+                                action.value);
+            }
+            g_drum_kit_index = HATE_DRUM_KIT_CUSTOM;
+            g_message = "DRUM VOICE MIX";
             start_pixel_fx(34u + (unsigned)action.subindex * 58u, 176u, C_ORANGE);
+        }
         break;
     case HATE_UI_ACT_TRANSPORT_TOGGLE:
         g_playing ^= 1u;
@@ -1145,7 +1153,9 @@ static void draw_mixer(void)
             label = track_name[knob];
             bar_colour = track_colour[knob];
         } else {
-            value = g_drum_params[g_ui.focused_drum_voice][knob];
+            value = knob == HATE_UI_VOICE_DRIVE ?
+                    g_drum_shape[g_ui.focused_drum_voice][4] :
+                    g_drum_params[g_ui.focused_drum_voice][knob];
             label = voice_param_name[knob];
             bar_colour = C_ORANGE;
         }
@@ -1598,10 +1608,9 @@ void groove_screen_init(void)
     apply_sampler_bank(0u);
     memset(g_sampler_param_cache, 0xFF, sizeof(g_sampler_param_cache));
     for (uint8_t voice = 0; voice < HATE_UI_DRUM_VOICES; ++voice) {
-        for (uint8_t parameter = 0; parameter < 4u; ++parameter)
+        for (uint8_t parameter = 0; parameter < 3u; ++parameter)
             g_drum_params[voice][parameter] = 64u;
         g_drum_params[voice][HATE_UI_VOICE_LEVEL] = 100u;
-        g_drum_params[voice][HATE_UI_VOICE_SEND] = 0u;
         g_drum_shape[voice][0] = 64u; /* pitch */
         g_drum_shape[voice][1] = voice == 1u ? 96u :
                                  (voice == 2u || voice == 3u || voice == 10u) ? 112u :
