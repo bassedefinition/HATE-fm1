@@ -77,6 +77,18 @@ def main() -> int:
             require(start <= address and address + size <= start + section_size,
                     f"{name} is not fully contained in its expected RAM section")
 
+        ram0_data = next((row for row in rows if row[4] == ".ram0_data"), None)
+        ram0_bss = next((row for row in rows if row[4] == ".ram0_bss"), None)
+        require(ram0_data is not None and ram0_bss is not None,
+                "expected RAM0 data and BSS output sections")
+        require(ram0_data[0] == RAM0_BEGIN and
+                ram0_bss[0] == ram0_data[0] + ram0_data[2],
+                "RAM0 data/BSS sections are not contiguous from RAM0 base")
+        ram0_static = ram0_data[2] + ram0_bss[2]
+        ram0_window = RAM0_END - RAM0_BEGIN
+        require(ram0_static <= ram0_window,
+                "RAM0 static sections exceed the linker VMA window")
+
         app_code = section("hate_target.c.o", ".volatile_ram_code")
         dsp_code = section("hate_target_dsp.c.o", ".volatile_ram_code")
         dsp_table = section("hate_target_dsp.c.o", ".volatile_ram.fm1")
@@ -117,6 +129,7 @@ def main() -> int:
         sampler_muted = symbol("sampler_muted")
         sampler_render_active = symbol("sampler_render_active")
         sampler_loading = symbol("sampler_loading")
+        sampler_peak = symbol("sampler_peak_level")
         sampler_gain = symbol("sampler_slot_gain_q15")
         sampler_pan_l = symbol("sampler_slot_pan_l_q15")
         sampler_pan_r = symbol("sampler_slot_pan_r_q15")
@@ -131,7 +144,8 @@ def main() -> int:
             sampler_param_mode, sampler_param_attack, sampler_param_release,
             sampler_slot_start, sampler_slot_end, sampler_slot_mode,
             sampler_slot_attack, sampler_slot_release, sampler_param_head, sampler_param_tail,
-            sampler_muted, sampler_render_active, sampler_loading, sampler_gain, sampler_pan_l, sampler_pan_r,
+            sampler_muted, sampler_render_active, sampler_loading, sampler_peak,
+            sampler_gain, sampler_pan_l, sampler_pan_r,
             sampler_step, sampler_next,
         )
         sampler_bss_sections = [
@@ -148,7 +162,9 @@ def main() -> int:
         bass_param_queue = symbol("param_queue")
         bass_param_head, bass_param_tail = symbol("bass_param_head"), symbol("bass_param_tail")
         bass_muted = symbol("bass_muted")
+        bass_peak = symbol("bass_peak_level")
         bass_muted_section = section_containing("hate_target_bass.c.o", ".bss", bass_muted)
+        bass_peak_section = section_containing("hate_target_bass.c.o", ".bss", bass_peak)
         bass_gate_active = symbol("g_bass_gate_active")
         bass_gate_tick = symbol("g_bass_gate_off_tick")
         bass_params_valid = symbol("g_bass_params_valid")
@@ -156,10 +172,12 @@ def main() -> int:
         bass_ui_cache = symbol("g_bass_params_cache")
         text_buffer = symbol("text_pixels")
         text_buffer_section = section_containing("hate_target.c.o", ".bss", text_buffer)
+        meter_drawn = symbol("g_meter_drawn")
+        meter_last_ms = symbol("g_meter_last_ms")
         target_bass_ui_sections = [
             section_containing("hate_target.c.o", ".bss", item)
             for item in (bass_gate_active, bass_gate_tick, bass_params_valid,
-                         bass_ui_params, bass_ui_cache)
+                         bass_ui_params, bass_ui_cache, meter_drawn, meter_last_ms)
         ]
         dx_render = symbol("hate_target_dx_render")
         dx_sine = symbol("dx_sine_table")
@@ -171,6 +189,7 @@ def main() -> int:
         dx_event_head, dx_event_tail = symbol("dx_event_head"), symbol("dx_event_tail")
         dx_param_head, dx_param_tail = symbol("dx_param_head"), symbol("dx_param_tail")
         dx_muted = symbol("dx_muted")
+        dx_peak = symbol("dx_peak_level")
         dx_clamp = symbol("dx_clamp_increment")
         dx_derive = symbol("dx_derive_params")
         dx_allocate = symbol("dx_allocate_voice")
@@ -180,7 +199,7 @@ def main() -> int:
             section_containing("hate_target_dx.c.o", ".bss", item)
             for item in (dx_voices, dx_events, dx_param_events, dx_params,
                          dx_event_head, dx_event_tail, dx_param_head,
-                         dx_param_tail, dx_muted)
+                         dx_param_tail, dx_muted, dx_peak)
         ]
         wavetable = symbol("kick_sine")
         voices = symbol("voices")
@@ -226,7 +245,7 @@ def main() -> int:
             "voice_tone_q15", "master_gain_q15", "master_pan_l_q15",
             "master_pan_r_q15", "master_tone_q15", "master_filter_l",
             "master_filter_r", "kick_count", "mute_mask_low", "mute_mask_high",
-            "trigger_sequence",
+            "trigger_sequence", "drum_peak_level",
         )
         audio_state = [symbol(name) for name in audio_state_names]
         audio_state_sections = [
@@ -255,6 +274,7 @@ def main() -> int:
             ("SAMPLER trigger queue", sampler_trigger_slots),
             ("SAMPLER parameter queue", sampler_param_slots),
             ("SAMPLER mute state", sampler_muted),
+            ("SAMPLER peak state", sampler_peak),
             ("FM-1 app render", app_render),
             ("target DRUM render", dsp_render),
             ("target BASS render", bass_render),
@@ -268,6 +288,8 @@ def main() -> int:
             ("BASS parameter tail", bass_param_tail),
             ("BASS mute state", bass_muted),
             ("BASS mute section", bass_muted_section),
+            ("BASS peak state", bass_peak),
+            ("BASS peak section", bass_peak_section),
             ("BASS gate active", bass_gate_active),
             ("BASS gate tick", bass_gate_tick),
             ("BASS params valid", bass_params_valid),
@@ -285,6 +307,7 @@ def main() -> int:
             ("DX parameter head", dx_param_head),
             ("DX parameter tail", dx_param_tail),
             ("DX mute state", dx_muted),
+            ("DX peak state", dx_peak),
             ("DX dispatch helpers", dx_clamp),
             ("DX parameter derivation", dx_derive),
             ("DX voice allocator", dx_allocate),
@@ -292,6 +315,8 @@ def main() -> int:
             ("DX queue drain", dx_apply),
             ("UI text tile buffer", text_buffer),
             ("UI text tile buffer section", text_buffer_section),
+            ("UI peak meter cache", meter_drawn),
+            ("UI peak meter clock", meter_last_ms),
             ("DRUM sine table", wavetable),
             ("DRUM voice states", voices),
             ("LIVE runtime state", live_state),
@@ -355,9 +380,9 @@ def main() -> int:
         for name, sym, sec in zip(
             ("DX voices", "DX note queue", "DX parameter queue", "DX parameters",
              "DX event head", "DX event tail", "DX parameter head",
-             "DX parameter tail", "DX mute state"),
+             "DX parameter tail", "DX mute state", "DX peak state"),
             (dx_voices, dx_events, dx_param_events, dx_params, dx_event_head,
-             dx_event_tail, dx_param_head, dx_param_tail, dx_muted),
+             dx_event_tail, dx_param_head, dx_param_tail, dx_muted, dx_peak),
             dx_bss_sections,
         ):
             within(name, sym, sec)
@@ -373,11 +398,13 @@ def main() -> int:
         within("BASS parameter head", bass_param_head, bass_param_head_section)
         within("BASS parameter tail", bass_param_tail, bass_param_tail_section)
         within("BASS mute state", bass_muted, bass_muted_section)
+        within("BASS peak state", bass_peak, bass_peak_section)
         for name, sym, sec in zip(
             ("BASS gate active", "BASS gate tick", "BASS params valid",
-             "BASS UI params", "BASS UI cache"),
+             "BASS UI params", "BASS UI cache", "UI peak meter cache",
+             "UI peak meter clock"),
             (bass_gate_active, bass_gate_tick, bass_params_valid,
-             bass_ui_params, bass_ui_cache),
+             bass_ui_params, bass_ui_cache, meter_drawn, meter_last_ms),
             target_bass_ui_sections,
         ):
             within(name, sym, sec)
@@ -400,7 +427,7 @@ def main() -> int:
                 f"DX voice state unexpectedly large: {dx_voices[2]} bytes")
         require(dx_event_head[2] == 1 and dx_event_tail[2] == 1 and
                 dx_param_head[2] == 1 and dx_param_tail[2] == 1 and
-                dx_muted[2] == 1,
+                dx_muted[2] == 1 and dx_peak[2] == 1,
                 "DX queue indices and mute state must be byte-sized")
         require(dx_render[2] <= 4096,
                 f"target DX render routine unexpectedly large: {dx_render[2]} bytes")
@@ -427,7 +454,8 @@ def main() -> int:
         require(sampler_trigger_head[2] == 1 and sampler_trigger_tail[2] == 1 and
                 sampler_param_head[2] == 1 and sampler_param_tail[2] == 1 and
                 sampler_muted[2] == 1 and sampler_render_active[2] == 1 and
-                sampler_loading[2] == 1 and sampler_next[2] == 1,
+                sampler_loading[2] == 1 and sampler_peak[2] == 1 and
+                sampler_next[2] == 1,
                 "SAMPLER queue indices, mute and voice index must remain byte-sized")
         require(bass_pitch[2] == 512,
                 f"expected 512-byte BASS pitch table, found {bass_pitch[2]} bytes")
@@ -440,8 +468,10 @@ def main() -> int:
         require(bass_event_head[2] == 1 and bass_event_tail[2] == 1 and
                 bass_param_head[2] == 1 and bass_param_tail[2] == 1,
                 "BASS queue indices must remain byte-sized")
-        require(bass_muted[2] == 1,
-                "BASS mute state must remain byte-sized")
+        require(bass_muted[2] == 1 and bass_peak[2] == 1,
+                "BASS mute and peak states must remain byte-sized")
+        require(meter_drawn[2] == 4 and meter_last_ms[2] == 4,
+                "UI peak meter cache/clock has unexpected size")
         require(bass_gate_active[2] == 4 and bass_params_valid[2] == 4 and
                 bass_gate_tick[2] == 8,
                 "BASS gate/control state has unexpected size")
@@ -503,6 +533,9 @@ def main() -> int:
             f"Voice mixer state: {sum(item[2] for item in audio_state[:4])} bytes",
             f"Master/mute state: {sum(item[2] for item in audio_state[4:13])} bytes",
             f"LIVE runtime state: 0x{live_state[0]:08x}, {live_state[2]} bytes, RAM BSS",
+            f"UI peak meters: four byte-sized engine peak holds, UI cache {meter_drawn[2]} bytes",
+            f"RAM0 static sections: data {ram0_data[2]} + BSS {ram0_bss[2]} = {ram0_static} / {ram0_window} bytes",
+            f"RAM0 window remainder: {ram0_window - ram0_static} bytes (not a runtime free-RAM measurement)",
             f"RAM0 VMA window: 0x{RAM0_BEGIN:08x}..0x{RAM0_END:08x}",
             "Note: section placement is verified; runtime timing and physical hardware behaviour are not.",
         ]
