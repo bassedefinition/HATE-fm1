@@ -1,4 +1,5 @@
 #include "fm1.h"
+#include "fm1_device.h"
 #include "fm1_app.h"
 #include "fm1_block.h"
 #include "hate_live.h"
@@ -42,6 +43,9 @@ static uint32_t g_clock_last_ms, g_clock_remainder;
 static uint64_t g_target_tick;
 static uint16_t g_tempo_bpm = 120u;
 static uint8_t g_global_swing = 50u;
+static uint16_t g_audio_peak_percent;
+static uint32_t g_audio_overruns, g_audio_short_intervals, g_audio_stats_last_ms;
+static uint8_t g_audio_stats_valid;
 static uint8_t g_audio_queue_overflow;
 static uint8_t g_bass_gate_active, g_bass_params_valid;
 static uint64_t g_bass_gate_off_tick;
@@ -1061,6 +1065,39 @@ static void advance_live_clock(void)
         g_dirty = 1u;
     }
 }
+static void update_audio_stats(void)
+{
+    uint32_t now = fm1_millis();
+    struct fm1_audio_stats stats;
+    uint32_t clock, block_ticks;
+    uint16_t peak_percent;
+
+    if (g_audio_stats_last_ms != 0u &&
+        (uint32_t)(now - g_audio_stats_last_ms) < 250u)
+        return;
+    g_audio_stats_last_ms = now;
+
+    fm1_audio_stats_read(&stats);
+    clock = fm1_device_clock();
+    block_ticks = (uint32_t)((uint64_t)clock * FM1_BLOCK_FRAMES / 44118u);
+    peak_percent = 0u;
+    if (block_ticks != 0u) {
+        uint64_t percent = (uint64_t)stats.peak_ticks * 100u / block_ticks;
+        peak_percent = (uint16_t)(percent > 999u ? 999u : percent);
+    }
+
+    if (g_audio_stats_valid != (uint8_t)(stats.blocks != 0u) ||
+        g_audio_peak_percent != peak_percent ||
+        g_audio_overruns != stats.overruns ||
+        g_audio_short_intervals != stats.short_intervals) {
+        g_audio_stats_valid = (uint8_t)(stats.blocks != 0u);
+        g_audio_peak_percent = peak_percent;
+        g_audio_overruns = stats.overruns;
+        g_audio_short_intervals = stats.short_intervals;
+        if (g_ui.view == HATE_UI_GLOBAL) g_dirty = 1u;
+    }
+}
+
 
 static void draw_header(void)
 {
@@ -1587,6 +1624,8 @@ static void draw_global(void)
 {
     uint16_t raw = g_controls.knob > 4095u ? 4095u : g_controls.knob;
     uint8_t master = (uint8_t)(((uint32_t)raw * 127u + 2047u) / 4095u);
+    uint32_t overruns = g_audio_overruns > 999u ? 999u : g_audio_overruns;
+    uint32_t short_intervals = g_audio_short_intervals > 999u ? 999u : g_audio_short_intervals;
     char digits[4];
 
     fm1_screen_fill(8u, 66u, 104u, 72u, C_PANEL);
@@ -1609,14 +1648,39 @@ static void draw_global(void)
     digits[3] = 0;
     draw_text(127u, 94u, digits, 2u, C_WHITE, C_PANEL);
 
-    draw_text(9u, 157u, "CLOCK", 1u, C_CYAN, C_BG);
-    draw_text(63u, 157u, "INTERNAL", 1u, C_WHITE, C_BG);
-    draw_text(9u, 184u, "MASTER", 1u, C_CYAN, C_BG);
+    draw_text(9u, 154u, "CLOCK", 1u, C_CYAN, C_BG);
+    draw_text(63u, 154u, "INTERNAL", 1u, C_WHITE, C_BG);
+    draw_text(145u, 154u, "MASTER", 1u, C_CYAN, C_BG);
     digits[0] = (char)('0' + master / 100u);
     digits[1] = (char)('0' + (master / 10u) % 10u);
     digits[2] = (char)('0' + master % 10u);
     digits[3] = 0;
-    draw_text(63u, 184u, digits, 1u, C_WHITE, C_BG);
+    draw_text(195u, 154u, digits, 1u, C_WHITE, C_BG);
+
+    draw_text(9u, 174u, "AUDIO PEAK", 1u, C_CYAN, C_BG);
+    if (g_audio_stats_valid) {
+        digits[0] = (char)('0' + g_audio_peak_percent / 100u);
+        digits[1] = (char)('0' + (g_audio_peak_percent / 10u) % 10u);
+        digits[2] = (char)('0' + g_audio_peak_percent % 10u);
+        digits[3] = 0;
+        draw_text(82u, 174u, digits, 1u, C_WHITE, C_BG);
+        draw_text(101u, 174u, "%", 1u, C_MUTED, C_BG);
+    } else {
+        draw_text(82u, 174u, "WAIT", 1u, C_MUTED, C_BG);
+    }
+    draw_text(143u, 174u, "OVR", 1u, C_CYAN, C_BG);
+    digits[0] = (char)('0' + overruns / 100u);
+    digits[1] = (char)('0' + (overruns / 10u) % 10u);
+    digits[2] = (char)('0' + overruns % 10u);
+    digits[3] = 0;
+    draw_text(165u, 174u, digits, 1u, C_WHITE, C_BG);
+
+    draw_text(9u, 190u, "SHORT", 1u, C_CYAN, C_BG);
+    digits[0] = (char)('0' + short_intervals / 100u);
+    digits[1] = (char)('0' + (short_intervals / 10u) % 10u);
+    digits[2] = (char)('0' + short_intervals % 10u);
+    digits[3] = 0;
+    draw_text(45u, 190u, digits, 1u, C_WHITE, C_BG);
     draw_text(9u, 212u, "K1 TEMPO  K2 SWING", 1u, C_MUTED, C_BG);
 }
 
@@ -1643,7 +1707,7 @@ static void draw_ui_screen(void)
     if (g_ui.view == HATE_UI_SOUND)
         draw_text(8u, 227u, "SOUND / SELECT BANK / K1-K4", 1u, C_MUTED, C_BG);
     else if (g_ui.view == HATE_UI_GLOBAL)
-        draw_text(8u, 227u, "GLOBAL / INT CLOCK / MASTER", 1u, C_MUTED, C_BG);
+        draw_text(8u, 227u, "GLOBAL / AUDIO / CLOCK", 1u, C_MUTED, C_BG);
     else
         draw_text(8u, 227u, "HOME MIX  SAVE CLIPS  SEQ MUTE", 1u, C_MUTED, C_BG);
     g_dirty = 0u;
@@ -1719,6 +1783,11 @@ void groove_screen_init(void)
     g_tempo_bpm = 120u;
     g_global_swing = 50u;
     g_clock_last_ms = fm1_millis();
+    g_audio_peak_percent = 0u;
+    g_audio_overruns = 0u;
+    g_audio_short_intervals = 0u;
+    g_audio_stats_last_ms = 0u;
+    g_audio_stats_valid = 0u;
     for (uint8_t track = 0; track < HATE_UI_TRACKS; ++track) {
         for (uint8_t parameter = 0; parameter < 16u; ++parameter)
             g_track_params[track][parameter] = 64u;
@@ -1779,6 +1848,7 @@ void groove_screen_control(void)
         g_dirty = 1u;
     }
     fm1_controls_read(&g_controls);
+    update_audio_stats();
     button_edges = g_controls.buttons & ~g_previous_buttons;
     key_edges = g_controls.keys & ~g_previous_keys;
 
@@ -1819,9 +1889,9 @@ void groove_screen_control(void)
     update_mixer_meter_strip();
 }
 
-/* Target audio path: fixed-point sample-free DRUM plus monophonic BASS.
-   The host floating-point graph remains disconnected pending per-engine
-   deadline profiling. PLAY runs the seeded 120 BPM groove. */
+/* Target audio path: fixed-point DRUM, BASS, DX and SAMPLER renderers.
+   Runtime peak-block timing is reported on GLOBAL from FM-1 audio statistics.
+   PLAY runs the seeded groove at the selected tempo. */
 FM1_AUDIO_CODE int fm1_app_render(int32_t *output, unsigned frames)
 {
     if (!output || frames != FM1_BLOCK_FRAMES) return -1;
