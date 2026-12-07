@@ -115,25 +115,25 @@ Provisional mapping: HOME → CLIPS, SEQ → PART MUTE, GLO → MIXER. Physical 
 **Limit:** Velocity and probability are currently shared per step; accent is per voice. Four hits per step is a deliberate initial bound, not a final sound-design limitation. Host tests validate a full 448-event four-track cycle; target RAM and scheduling deadlines still require measurement.
 
 
-## ADR-020 — reference firmware is the primary interaction and validation reference
+## ADR-020 — instrument workflow and validation principles
 
-**Decision:** Use verified FM-1 hardware behaviour and general instrument-design principles to guide HATE's navigation and workflow. Reuse broadly applicable interaction ideas, not another application's source code or exact screen map.
+**Decision:** HATE uses a centralized navigation model, one-tap access to LIVE essentials, clear clip-launch feedback, consistent encoder grammar and a host twin that exercises the same portable UI/runtime logic.
 
-**Transfer into HATE:**
+**Design rules:**
 
-- **One navigation source of truth:** keep page families and button-to-page routing centralized (the role served by reference firmware's `GRPS` table). Avoid scattered per-screen navigation exceptions and redundant paths.
-- **No hidden essential actions:** make performance destinations reachable from anywhere in one short press. Preserve HATE's explicit LIVE requirement (CLIPS / PART MUTE / MIXER); do not copy reference firmware's physical button assignments when they conflict with that requirement.
-- **A useful HOME, not a dead-end landing page:** HOME should give an immediate overview of the active musical state and the controls that matter now. HATE's one-tap CLIPS destination remains intact; its Studio overview/mixer must still be a first-class, obvious destination.
-- **Global save/launch workflow:** preserve the useful reference firmware principle that launch is never buried behind a local editor. HATE must expose clip launch and queued-state feedback from its dedicated LIVE path, while SAVE remains a distinct, safe project/clip persistence action.
-- **Sound selection stays predictable:** use one consistent PRESETS-style sound-selection entry point per instrument family; do not make users hunt through oscillator, edit and utility pages to change a sound.
-- **Contextual pages, consistent encoder grammar:** page groups may differ by instrument, but the four encoders must keep persistent labels/values and predictable focus. Reuse reference firmware's track-aware page organization without copying its engine-specific page lists.
-- **PULSE/DRUM workflow:** reference firmware's separation of kit, sound, source, filter, hit, amp and mix is a useful organizational precedent. HATE's synthesized DRUM voice pages should expose the most-used controls first and keep per-voice mixing distinct from the main four-track mixer.
-- **Robustness is part of the feature:** adapt reference firmware's PC-twin philosophy: exercise the actual portable firmware/UI logic with simulated keys, encoders, display, timing, storage and fault injection. Add interruption/power-loss save tests, damaged-project fuzzing, MIDI/editor round-trips and bounded-render stress tests as the relevant HATE subsystems arrive.
+- **One navigation source of truth:** keep page families and button-to-page routing centralized. Avoid scattered per-screen navigation exceptions and redundant paths.
+- **No hidden essential actions:** make performance destinations reachable from anywhere in one short press. CLIPS, PART MUTE and MIXER remain direct destinations.
+- **A useful HOME:** HOME opens the four-track mixer immediately; the clip launcher remains one tap away. No dead-end landing page.
+- **Global launch and safe persistence:** clip launch and queued-state feedback remain available from the dedicated LIVE path. SAVE is reserved for safe project/clip persistence when that workflow is implemented.
+- **Predictable sound selection:** PRESETS is the consistent sound-selection entry point for each instrument family.
+- **Contextual pages, consistent encoder grammar:** page groups may differ by instrument, but K1–K4 retain persistent labels, values and predictable focus.
+- **DRUM workflow:** separate kit, source, hit, amp and mix responsibilities; keep per-voice mixing distinct from the main four-track mixer.
+- **Robustness is part of the feature:** exercise the portable firmware/UI logic with simulated keys, encoders, display, timing, storage and fault injection. Add interruption/power-loss save tests, damaged-project fuzzing, MIDI/editor round-trips and bounded-render stress tests as the relevant HATE subsystems arrive.
 
-**Do not transplant without measurement:**
+**Do not assume without measurement:**
 
-- reference firmware's dual-core / 32-voice / 64-sample audio architecture is evidence that the FM-1 can support a more ambitious design, not proof that HATE's current target graph should use the same scheduling or voice budget. HATE keeps its single-core-correctness-first decision until target profiling justifies parallel work.
-- reference firmware's 128-step sequencer, engine-specific pages, project format, sound engines and exact key gestures are not automatically HATE requirements. HATE's current compact 64-step model and four fixed instrument roles remain the product baseline unless separately revised.
+- A more ambitious audio architecture or larger voice budget is not automatically suitable for HATE. Keep single-core correctness first until target profiling justifies parallel work.
+- Sequencer length, project format, sound engines and exact key gestures are HATE product decisions, not requirements inherited from other applications.
 - Pixel animation remains event-driven, bounded and outside the audio callback; the static state must always communicate the same information.
 
-**Acceptance:** before freezing the HATE navigation and LIVE UX, compare each common task against the reference firmware workflow: select a sound, reach the mixer, launch a clip/scene, save and restore a project, edit a step, mute a part, and recover from an interrupted save. Record any extra press, ambiguous state or hidden action as a defect to remove or justify.
+**Acceptance:** before freezing HATE navigation and LIVE UX, test common tasks on the physical FM-1: select a sound, reach the mixer, launch a clip/scene, save and restore a project, edit a step, mute a part and recover from an interrupted save. Record any extra press, ambiguous state or hidden action as a defect to remove or justify.
