@@ -13,6 +13,9 @@ typedef struct {
     uint32_t ticks_per_step;
     uint64_t now_tick;
 } hate_live;
+/* 96 PPQN clock accumulator; carries the fractional tick across control frames. */
+uint64_t hate_clock_advance_ticks(uint32_t elapsed_ms, uint16_t bpm,
+                                  uint32_t *remainder);
 int hate_live_init(hate_live *live, uint64_t launch_quantize_ticks, uint32_t ticks_per_step);
 int hate_live_set_available(hate_live *live, uint8_t track, uint8_t slot, int available);
 int hate_live_request_slot(hate_live *live, uint8_t track, uint8_t slot, uint64_t now_tick);
