@@ -4,16 +4,16 @@
 
 ## Latest confirmed diagnostic package
 
-- Target workflow: [HATE FM-1 firmware package](https://github.com/bassedefinition/HATE-fm1/actions/runs/47889450052) — success.
-- Source commit: `76d96d553c2f9e7fd5afbcbb09c081020eb14785`.
-- Artifact: `HATE-FM1-diagnostic-fwsc` (artifact ID `16089079132`).
+- Target workflow: [HATE FM-1 firmware package](https://github.com/bassedefinition/HATE-fm1/actions/runs/47889969054) — success.
+- Source commit: `2303e296b18805634ff5e6c38e32f52102e290b3`.
+- Artifact: `HATE-FM1-diagnostic-fwsc` (artifact ID `16091112437`).
 - Packaged `fm1.fwsc`: 356,916 bytes.
 - Linked application image: `app.bin`, 315,360 bytes.
-- SHA-256 of `fm1.fwsc`: `6828724148169d9ba7d5d32c0efd145110097b937f5398b29ef3d31ba9eeca59`.
-- Linker map and audit artifact: `HATE-FM1-link-audit` (artifact ID `16090627280`); the DRUM+BASS+DX+SAMPLER map audit passed, including clock and audio-health state.
-- Host regression run: [HATE host tests](https://github.com/bassedefinition/HATE-fm1/actions/runs/47889503511) — success, including target DSP tests, UI simulation, sampler envelopes, mute markers, tempo/swing controls, clock-accumulator tests, live audio-health redraw/warning states and PC twin.
+- SHA-256 of `fm1.fwsc`: `4478570b672fda073c3ff64b85db28bc8b72572f8d79fc5aa7c2474bbd470b33`.
+- Linker map and audit artifact: `HATE-FM1-link-audit` (artifact ID `16091153954`); the DRUM+BASS+DX+SAMPLER map audit passed, including clock and audio-health state.
+- Host regression run: [HATE host tests](https://github.com/bassedefinition/HATE-fm1/actions/runs/47890032127) — success, including target DSP tests, UI simulation, sampler envelopes, mute markers, tempo/swing controls, clock-accumulator tests, live audio-health redraw/warning states, unavailable-clock WAIT state and PC twin.
 
-The package is a diagnostic build, not a hardware-validated release. The map audit verifies static section placement and known state/queue sizes. The GLOBAL page exposes the platform's peak audio-ISR duration as a percentage of the block budget, plus overrun and short-interval counters; the host screenshot uses synthetic values. No physical-unit readings have yet been collected. Runtime stack high-water and worst-case combined-engine deadline still require measurement. The product identity and updater handshake also require verification against the actual unit. See [RESOURCE_BUDGET.md](RESOURCE_BUDGET.md) for the current RAM/flash snapshot and remaining measurements.
+The package is a diagnostic build, not a hardware-validated release. The map audit verifies static section placement and known state/queue sizes. The GLOBAL page exposes the platform's peak audio-ISR duration as a percentage of the block budget, plus overrun and short-interval counters; the host screenshot uses synthetic values. It remains at WAIT until both audio blocks and a non-zero device-clock budget are available. No physical-unit readings have yet been collected. Runtime stack high-water and worst-case combined-engine deadline still require measurement. The product identity and updater handshake also require verification against the actual unit. See [RESOURCE_BUDGET.md](RESOURCE_BUDGET.md) for the current RAM/flash snapshot and remaining measurements.
 
 ## Correct target silicon
 
