@@ -1,13 +1,13 @@
 # FM-1 resource budget — diagnostic snapshot
 
-**Snapshot:** 2026-12-07, target build from the peak-meter integration.  
+**Snapshot:** 2026-12-07, target build with peak meters and sampler envelopes.  
 **Status:** linker-map audit PASS; this is a placement and static-size report, not a runtime performance certification.
 
 ## Artifact sizes
 
 | Artifact | Size |
 |---|---:|
-| Raw target application image (`app.bin`) | 313,600 bytes |
+| Raw target application image (`app.bin`) | 314,144 bytes |
 | Packaged diagnostic firmware (`fm1.fwsc`) | 352,820 bytes |
 
 The `.fwsc` is produced by the FM-1 target toolchain and package builder. It has not been validated by installing and running it on a physical FM-1.
@@ -17,10 +17,10 @@ The `.fwsc` is produced by the FM-1 target toolchain and package builder. It has
 | Linker output section | Size |
 |---|---:|
 | `.ram0_data` | 87,072 bytes |
-| `.ram0_bss` | 201,736 bytes |
-| **Static total** | **288,808 bytes** |
+| `.ram0_bss` | 201,768 bytes |
+| **Static total** | **288,840 bytes** |
 | RAM0 VMA window | 523,776 bytes |
-| Window remainder after these two sections | 234,968 bytes |
+| Window remainder after these two sections | 234,936 bytes |
 
 The remainder is **not** a measurement of free runtime RAM. Stack high-water, allocator behaviour, interrupt nesting and SDK/runtime reservations have not been measured. Do not treat the remainder as an application heap budget.
 
@@ -38,6 +38,7 @@ The remainder is **not** a measurement of free runtime RAM. Stack high-water, al
 | BASS event / parameter queues | 128 / 104 bytes |
 | SAMPLER trigger and parameter queues | bounded 16-slot SPSC arrays |
 | Peak-meter state | four byte-sized engine peak holds; 8 bytes of UI cache/clock |
+| SAMPLER UI parameters / cache | 32 / 32 bytes — eight byte-sized parameters per slot, including ATTACK and RELEASE |
 
 The sampler's four PCM slots are a deliberate fixed RAM budget. Sample import, persistence and larger sample storage are not yet part of the complete product workflow.
 
