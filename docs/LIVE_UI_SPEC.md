@@ -56,7 +56,7 @@ Main mixer shows four channel strips in a single view:
 - The mixer shows independent per-track peak meters (post-track gain/pan) and explicit mute markers. Meter decay is handled in the audio renderers; the UI only samples and draws the compact meter strips.
 - MASTER output level is shown in the header and remains available on the physical MASTER pot.
 - A direct drum-voice mixer subview is selected from the same page family; select a voice with a white key, then adjust LEVEL / PAN / TONE / DRIVE with K1–K4. The controls now map to live DSP parameters; no placeholder SEND control is shown.
-- Target DRUM bus and per-voice level/pan/filter controls, BASS level/filter, DX level and SAMPLER per-slot level/pan are applied. The complete shared physical mixer/master routing, BASS pan/send and FX bus are not yet finished.
+- Target whole-track mute, level and pan are applied across DRUM, BASS, DX and SAMPLER. The physical MASTER pot is folded into all four track gains, then the shared four-engine sum passes through one Q23 soft limiter. DRUM also has per-voice level/pan/tone/drive; BASS has track level/pan and its own filter controls; DX has track level/pan; SAMPLER has per-slot level/pan/pitch and attack/release. Shared SEND/FX/filter routing is not implemented and is not exposed as a placebo control.
 
 ## Pixel animation policy
 
