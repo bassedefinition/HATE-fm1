@@ -30,11 +30,11 @@ The user has explicitly requested that the essential performance functions be re
 HATE must have a dedicated **LIVE / PERFORMANCE** area reachable from anywhere with one short tap. Within it, three core functions must each be directly selectable with one short tap (dedicated physical buttons if the control surface permits; otherwise a fixed, always-visible one-tap selector):
 
 1. **CLIPS — clip launcher**
-   - Rework the reference firmware clip launcher rather than copy it blindly.
+   - Design the clip launcher around HATE's four-track/4-slot model and the available physical keys.
    - Preserve its useful core idea: a grid of clips arranged by track and scene, quantized launching, visible playing/queued states, scene launch, and the ability to capture or copy a playing state into a clip.
    - Show four HATE tracks and their clip slots. A clip launch is quantized to the configured musical boundary and its pending state is unmistakable.
    - Provide clear stop/restart behaviour and a safe way to replace or capture a clip.
-   - The reference firmware reference describes a 4-track × 4-slot keyboard layout (four white keys per track), four scene-launch keys, queued launch at the bar, and copy/capture gestures. HATE should revise the mapping and screen feedback for its own controls; do not assume the reference firmware gesture map is automatically suitable.
+   - The proposed 4-track × 4-slot keyboard layout, queued launch at the bar and scene-launch actions must be validated against HATE's own key map. Do not assume that any existing gesture map is automatically suitable.
 
 2. **PART MUTE — all parts in one place**
    - One tap opens a dedicated mute matrix.
@@ -236,7 +236,7 @@ For each task, record number of gestures, elapsed time, missed actions, screen g
 
 ## Design deliverables before full UI implementation
 
-1. Physical control map for the FM-1 — reference firmware-aligned route prototype documented; physical ergonomics still to verify.
+1. Physical control map for the FM-1 — one-tap route prototype documented; physical ergonomics still to verify.
 2. 240 × 240 LIVE screen studies for CLIPS, PART MUTE and MIXER; hybrid minimal/pixel direction selected for the next prototype.
 3. A page map covering LIVE, STUDIO and SOUND DESIGN, with CLIPS, PART MUTE and MIXER as one-tap LIVE destinations.
 4. Interaction flow diagrams for pattern changes, fills, mute/solo, sound edit, save/undo and generative rhythm.
