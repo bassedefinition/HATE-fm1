@@ -96,6 +96,23 @@ int main(void)
     sim_controls.buttons = 0u;
     groove_screen_control();
     save_ppm("build/ui-global.ppm");
+    sim_controls.encoders[2] = 15; /* K1 raises tempo to 135 BPM */
+    groove_screen_control();
+    sim_controls.encoders[2] = 0;
+    groove_screen_control();
+    sim_controls.encoders[3] = 10; /* K2 raises global swing to 60 */
+    groove_screen_control();
+    sim_controls.encoders[3] = 0;
+    groove_screen_control();
+    save_ppm("build/ui-global-tempo-swing.ppm");
+    sim_controls.encoders[2] = -15;
+    groove_screen_control();
+    sim_controls.encoders[2] = 0;
+    groove_screen_control();
+    sim_controls.encoders[3] = -10;
+    groove_screen_control();
+    sim_controls.encoders[3] = 0;
+    groove_screen_control();
 
     sim_controls.buttons = 1u << 6; /* EDIT -> DRUM SOUND */
     groove_screen_control();
