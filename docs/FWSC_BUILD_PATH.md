@@ -36,7 +36,7 @@ HATE uses the independently authored MIT-licensed FM-1 Core platform, cloned at 
 - Pinned revision: d024ad3837568f5e784272aa34e1bf49aaa053b8
 - The platform exposes panel controls, a 240 × 240 RGB565 display, audio block hooks, MIDI services and a target linker/build/package path.
 - Its SDK contains a vendor-supplied binary engine, C runtime and boot resources. Their separate permissions and notices must be retained; the MIT platform licence does not relicense those files.
-- HATE's own application/DSP code remains independent. No reference firmware, other firmware, other firmware, other firmware or other firmware application source is imported.
+- HATE's own application/DSP code remains independent. No external firmware application source is imported.
 
 ## Toolchain route
 
