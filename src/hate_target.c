@@ -40,6 +40,8 @@ static uint8_t g_initialized, g_dirty, g_flash;
 static uint32_t g_previous_buttons, g_previous_keys;
 static uint32_t g_clock_last_ms, g_clock_remainder;
 static uint64_t g_target_tick;
+static uint16_t g_tempo_bpm = 120u;
+static uint8_t g_global_swing = 50u;
 static uint8_t g_audio_queue_overflow;
 static uint8_t g_bass_gate_active, g_bass_params_valid;
 static uint64_t g_bass_gate_off_tick;
@@ -466,6 +468,27 @@ static void handle_ui_action(hate_ui_action action)
         start_pixel_fx(120u, 145u, C_LIME);
         g_dirty = 1u;
         break;
+    case HATE_UI_ACT_GLOBAL_PARAM_DELTA:
+        if (action.index == 0u) {
+            int tempo = (int)g_tempo_bpm + action.value;
+            if (tempo < 40) tempo = 40;
+            if (tempo > 240) tempo = 240;
+            g_tempo_bpm = (uint16_t)tempo;
+            g_message = "TEMPO";
+        } else if (action.index == 1u) {
+            int swing = (int)g_global_swing + action.value;
+            if (swing < 0) swing = 0;
+            if (swing > 100) swing = 100;
+            g_global_swing = (uint8_t)swing;
+            for (uint8_t track = 0; track < HATE_UI_TRACKS; ++track)
+                for (uint8_t slot = 0; slot < 4u; ++slot)
+                    (void)hate_pattern_set_swing(&g_live.patterns, track, slot,
+                                                 g_global_swing);
+            g_message = "SWING";
+        }
+        start_pixel_fx(120u, 145u, C_CYAN);
+        break;
+
     case HATE_UI_ACT_SOUND_PARAM_DELTA: {
         uint8_t *parameter = NULL;
         uint8_t max_value = 127u;
@@ -1015,9 +1038,10 @@ static void advance_live_clock(void)
     uint32_t elapsed = now - g_clock_last_ms;
     uint64_t scaled;
     g_clock_last_ms = now;
-    scaled = (uint64_t)elapsed * 192u + g_clock_remainder;
-    g_target_tick += scaled / 1000u;
-    g_clock_remainder = (uint32_t)(scaled % 1000u);
+    scaled = (uint64_t)elapsed * (uint64_t)g_tempo_bpm * 96u +
+             g_clock_remainder;
+    g_target_tick += scaled / 60000u;
+    g_clock_remainder = (uint32_t)(scaled % 60000u);
     if (hate_live_advance(&g_live, g_target_tick, target_event, 0) < 0) {
         g_message = "LIVE ERROR";
         g_dirty = 1u;
@@ -1562,16 +1586,37 @@ static void draw_global(void)
     uint16_t raw = g_controls.knob > 4095u ? 4095u : g_controls.knob;
     uint8_t master = (uint8_t)(((uint32_t)raw * 127u + 2047u) / 4095u);
     char digits[4];
+
+    fm1_screen_fill(8u, 66u, 104u, 72u, C_PANEL);
+    outline(8u, 66u, 104u, 72u, C_PANEL_2);
+    fm1_screen_fill(120u, 66u, 104u, 72u, C_PANEL);
+    outline(120u, 66u, 104u, 72u, C_PANEL_2);
+
+    draw_text(15u, 75u, "TEMPO", 1u, C_CYAN, C_PANEL);
+    digits[0] = (char)('0' + g_tempo_bpm / 100u);
+    digits[1] = (char)('0' + (g_tempo_bpm / 10u) % 10u);
+    digits[2] = (char)('0' + g_tempo_bpm % 10u);
+    digits[3] = 0;
+    draw_text(15u, 94u, digits, 2u, C_WHITE, C_PANEL);
+    draw_text(65u, 109u, "BPM", 1u, C_MUTED, C_PANEL);
+
+    draw_text(127u, 75u, "SWING", 1u, C_CYAN, C_PANEL);
+    digits[0] = (char)('0' + g_global_swing / 100u);
+    digits[1] = (char)('0' + (g_global_swing / 10u) % 10u);
+    digits[2] = (char)('0' + g_global_swing % 10u);
+    digits[3] = 0;
+    draw_text(127u, 94u, digits, 2u, C_WHITE, C_PANEL);
+    draw_text(177u, 109u, "%", 1u, C_MUTED, C_PANEL);
+
+    draw_text(9u, 157u, "CLOCK", 1u, C_CYAN, C_BG);
+    draw_text(63u, 157u, "INTERNAL", 1u, C_WHITE, C_BG);
+    draw_text(9u, 184u, "MASTER", 1u, C_CYAN, C_BG);
     digits[0] = (char)('0' + master / 100u);
     digits[1] = (char)('0' + (master / 10u) % 10u);
     digits[2] = (char)('0' + master % 10u);
     digits[3] = 0;
-    draw_text(12u, 66u, "TEMPO", 1u, C_MUTED, C_BG);
-    draw_text(12u, 88u, "120 BPM", 2u, C_WHITE, C_BG);
-    draw_text(12u, 132u, "CLOCK SOURCE", 1u, C_MUTED, C_BG);
-    draw_text(12u, 151u, "INTERNAL", 2u, C_CYAN, C_BG);
-    draw_text(12u, 199u, "MASTER POT", 1u, C_MUTED, C_BG);
-    draw_text(103u, 199u, digits, 1u, C_WHITE, C_BG);
+    draw_text(63u, 184u, digits, 1u, C_WHITE, C_BG);
+    draw_text(9u, 212u, "K1 TEMPO  K2 SWING", 1u, C_MUTED, C_BG);
 }
 
 static void draw_studio(void)
@@ -1670,6 +1715,8 @@ void groove_screen_init(void)
     seed_default_pattern();
     g_target_tick = 0u;
     g_clock_remainder = 0u;
+    g_tempo_bpm = 120u;
+    g_global_swing = 50u;
     g_clock_last_ms = fm1_millis();
     for (uint8_t track = 0; track < HATE_UI_TRACKS; ++track) {
         for (uint8_t parameter = 0; parameter < 16u; ++parameter)
