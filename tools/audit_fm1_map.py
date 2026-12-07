@@ -180,6 +180,10 @@ def main() -> int:
         text_buffer_section = section_containing("hate_target.c.o", ".bss", text_buffer)
         meter_drawn = symbol("g_meter_drawn")
         meter_last_ms = symbol("g_meter_last_ms")
+        tempo_bpm = symbol("g_tempo_bpm")
+        global_swing = symbol("g_global_swing")
+        tempo_bpm_section = section_containing("hate_target.c.o", ".data", tempo_bpm)
+        global_swing_section = section_containing("hate_target.c.o", ".data", global_swing)
         target_bass_ui_sections = [
             section_containing("hate_target.c.o", ".bss", item)
             for item in (bass_gate_active, bass_gate_tick, bass_params_valid,
@@ -325,6 +329,8 @@ def main() -> int:
             ("UI text tile buffer section", text_buffer_section),
             ("UI peak meter cache", meter_drawn),
             ("UI peak meter clock", meter_last_ms),
+            ("Global tempo state", tempo_bpm),
+            ("Global swing state", global_swing),
             ("DRUM sine table", wavetable),
             ("DRUM voice states", voices),
             ("LIVE runtime state", live_state),
@@ -409,6 +415,8 @@ def main() -> int:
         within("BASS peak state", bass_peak, bass_peak_section)
         within("SAMPLER UI parameters", sampler_ui_params, sampler_ui_sections[0])
         within("SAMPLER UI parameter cache", sampler_ui_cache, sampler_ui_sections[1])
+        within("Global tempo state", tempo_bpm, tempo_bpm_section)
+        within("Global swing state", global_swing, global_swing_section)
         for name, sym, sec in zip(
             ("BASS gate active", "BASS gate tick", "BASS params valid",
              "BASS UI params", "BASS UI cache", "UI peak meter cache",
@@ -484,6 +492,8 @@ def main() -> int:
                 "BASS mute and peak states must remain byte-sized")
         require(meter_drawn[2] == 4 and meter_last_ms[2] == 4,
                 "UI peak meter cache/clock has unexpected size")
+        require(tempo_bpm[2] == 2 and global_swing[2] == 1,
+                "GLOBAL tempo/swing state has unexpected size")
         require(bass_gate_active[2] == 4 and bass_params_valid[2] == 4 and
                 bass_gate_tick[2] == 8,
                 "BASS gate/control state has unexpected size")
@@ -546,6 +556,7 @@ def main() -> int:
             f"Master/mute state: {sum(item[2] for item in audio_state[4:13])} bytes",
             f"LIVE runtime state: 0x{live_state[0]:08x}, {live_state[2]} bytes, RAM BSS",
             f"UI peak meters: four byte-sized engine peak holds, UI cache {meter_drawn[2]} bytes",
+            f"GLOBAL tempo/swing state: {tempo_bpm[2] + global_swing[2]} bytes (16-bit BPM, 8-bit swing)",
             f"SAMPLER UI params/cache: {sampler_ui_params[2]}/{sampler_ui_cache[2]} bytes (8 values per slot)",
             f"RAM0 static sections: data {ram0_data[2]} + BSS {ram0_bss[2]} = {ram0_static} / {ram0_window} bytes",
             f"RAM0 window remainder: {ram0_window - ram0_static} bytes (not a runtime free-RAM measurement)",
