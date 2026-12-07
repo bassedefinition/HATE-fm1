@@ -12,6 +12,10 @@ struct fm1_controls {
     uint16_t knob;
     uint16_t battery;
 };
+struct fm1_audio_stats {
+    uint32_t blocks, short_intervals, overruns, peak_ticks;
+};
+void fm1_audio_stats_read(struct fm1_audio_stats *stats);
 void fm1_controls_init(void);
 uint32_t fm1_millis(void);
 void fm1_screen_init(void);
