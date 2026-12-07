@@ -147,15 +147,7 @@ hate_ui_action hate_ui_turn_encoder(hate_ui_state *ui, hate_ui_encoder encoder,
             return action(HATE_UI_ACT_NONE, 0u, 0u, 0);
         ui->focused_track = (uint8_t)next;
         ui->focused_drum_voice = HATE_UI_NO_DRUM_VOICE;
-        if (ui->view == HATE_UI_GLOBAL) {
-        if (encoder == HATE_UI_ENC_K1)
-            return action(HATE_UI_ACT_GLOBAL_PARAM_DELTA, 0u, 0u, delta);
-        if (encoder == HATE_UI_ENC_K2)
-            return action(HATE_UI_ACT_GLOBAL_PARAM_DELTA, 1u, 0u, delta);
-        return action(HATE_UI_ACT_NONE, 0u, 0u, 0);
-    }
-
-    if (ui->view == HATE_UI_SOUND) {
+        if (ui->view == HATE_UI_SOUND) {
             ui->sound_bank = 0u;
             if (ui->focused_track == 0u) ui->focused_drum_voice = 0u;
             if (ui->focused_track == HATE_UI_TRACKS - 1u) ui->focused_sampler_slot = 0u;
@@ -167,6 +159,14 @@ hate_ui_action hate_ui_turn_encoder(hate_ui_state *ui, hate_ui_encoder encoder,
        owns the catalog and decides whether a preset is available. */
     if (encoder == HATE_UI_ENC_PRESETS)
         return action(HATE_UI_ACT_PRESET_STEP, ui->focused_track, 0u, delta);
+
+    if (ui->view == HATE_UI_GLOBAL) {
+        if (encoder == HATE_UI_ENC_K1)
+            return action(HATE_UI_ACT_GLOBAL_PARAM_DELTA, 0u, 0u, delta);
+        if (encoder == HATE_UI_ENC_K2)
+            return action(HATE_UI_ACT_GLOBAL_PARAM_DELTA, 1u, 0u, delta);
+        return action(HATE_UI_ACT_NONE, 0u, 0u, 0);
+    }
 
     if (ui->view == HATE_UI_SOUND) {
         if (ui->focused_track == HATE_UI_TRACKS - 1u && encoder == HATE_UI_ENC_K4) {
