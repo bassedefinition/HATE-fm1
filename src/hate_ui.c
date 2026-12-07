@@ -199,6 +199,10 @@ hate_ui_action hate_ui_turn_encoder(hate_ui_state *ui, hate_ui_encoder encoder,
         return action(HATE_UI_ACT_NONE, 0u, 0u, 0);
 
     if (encoder == HATE_UI_ENC_SELECT) {
+        /* The focused DRUM-voice mixer has a fixed four-knob map; SELECT
+           must not change a hidden bank that has no visible effect. */
+        if (ui->focused_drum_voice != HATE_UI_NO_DRUM_VOICE)
+            return action(HATE_UI_ACT_NONE, 0u, 0u, 0);
         ui->mix_bank = (hate_ui_mix_bank)wrap_index((uint8_t)ui->mix_bank,
                                                     delta, 4u);
         return action(HATE_UI_ACT_MIX_BANK_CHANGED, (uint8_t)ui->mix_bank, 0u, 0);
