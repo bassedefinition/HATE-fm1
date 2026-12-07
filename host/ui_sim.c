@@ -2,6 +2,10 @@
 #include "fm1_device.h"
 #include "fm1_app.h"
 #include "fm1_block.h"
+#include "hate_target_dsp.h"
+#include "hate_target_bass.h"
+#include "hate_target_dx.h"
+#include "hate_target_sampler.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -727,6 +731,17 @@ int main(void)
     sim_controls.buttons = 1u << 12; /* launch all four seeded slot-01 clips */
     sim_control_tick();
     sim_controls.buttons = 0u;
+
+    /* Force every target voice class at once: twelve DRUM voices, monophonic
+       BASS, both DX voices and all four PCM sampler voices. */
+    for (uint8_t voice = 0; voice < HATE_TARGET_DSP_VOICES; ++voice)
+        assert(hate_target_dsp_post_trigger(voice, 127u, 1u) == 0);
+    assert(hate_target_bass_post_note_on(48u, 127u, 0u, 1u) == 0);
+    assert(hate_target_dx_post_note_on(60u, 127u, 1u) == 0);
+    assert(hate_target_dx_post_note_on(67u, 127u, 0u) == 0);
+    for (uint8_t slot = 0; slot < HATE_TARGET_SAMPLER_SLOTS; ++slot)
+        assert(hate_target_sampler_post_trigger(slot, 127u) == 0);
+
     for (unsigned tick = 0; tick < 100u; ++tick) sim_control_tick();
     assert(sim_audio_peak > 0u);
     assert(sim_audio_clipped_samples == 0u);
