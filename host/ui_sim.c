@@ -9,6 +9,9 @@
 static uint16_t framebuffer[FM1_SCREEN_WIDTH * FM1_SCREEN_HEIGHT];
 static struct fm1_controls sim_controls;
 static uint32_t sim_time_ms;
+static uint32_t sim_peak_ticks = 40u;
+static uint32_t sim_overruns;
+static uint32_t sim_short_intervals;
 
 uint32_t fm1_millis(void)
 {
@@ -21,9 +24,9 @@ void fm1_audio_stats_read(struct fm1_audio_stats *out)
 {
     if (!out) return;
     out->blocks = 100u;
-    out->short_intervals = 2u;
-    out->overruns = 0u;
-    out->peak_ticks = 40u;
+    out->short_intervals = sim_short_intervals;
+    out->overruns = sim_overruns;
+    out->peak_ticks = sim_peak_ticks;
 }
 
 uint32_t fm1_device_clock(void)
@@ -451,6 +454,40 @@ int main(void)
     groove_screen_control();
     (void)fm1_app_render(audio, FM1_BLOCK_FRAMES); /* apply the new pan */
     save_ppm("build/ui-mixer-pan-left.ppm");
+
+    /* GLOBAL must redraw when the live audio-health counters change. */
+    sim_controls.buttons = 1u << 7; /* GLO -> GLOBAL */
+    groove_screen_control();
+    sim_controls.buttons = 0u;
+    for (unsigned tick = 0; tick < 30u; ++tick) groove_screen_control();
+    save_ppm("build/ui-global-audio-health.ppm");
+    {
+        unsigned changed = 0u;
+        uint16_t before[32u * 224u];
+        unsigned index = 0u;
+        for (unsigned y = 168u; y < 200u; ++y)
+            for (unsigned x = 8u; x < 232u; ++x)
+                before[index++] = pixel(x, y);
+        sim_peak_ticks = 80u;
+        sim_overruns = 3u;
+        sim_short_intervals = 5u;
+        for (unsigned tick = 0; tick < 30u; ++tick) groove_screen_control();
+        index = 0u;
+        for (unsigned y = 168u; y < 200u; ++y) {
+            for (unsigned x = 8u; x < 232u; ++x) {
+                if (before[index++] != pixel(x, y)) ++changed;
+            }
+        }
+        assert(changed > 0u);
+    }
+    save_ppm("build/ui-global-audio-health-updated.ppm");
+
+    /* REC is deliberately honest until MIDI capture/overdub exists. */
+    sim_controls.buttons = 1u << 13;
+    groove_screen_control();
+    sim_controls.buttons = 0u;
+    groove_screen_control();
+    save_ppm("build/ui-global-rec-not-ready.ppm");
 
     sim_controls.buttons = 1u << 12; /* PLAY queues the default DRUM clip */
     groove_screen_control();
