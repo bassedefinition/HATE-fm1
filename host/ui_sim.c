@@ -39,9 +39,9 @@ uint32_t fm1_device_clock(void)
     return sim_device_clock; /* yields a 128-tick block budget in this UI-only simulator */
 }
 
-/* The control/UI test must service bounded DSP queues just as the real audio
-   interrupt does; otherwise a long sequence of UI gestures creates artificial
-   EVENT DROP warnings that cannot occur with a running audio callback. */
+/* Service bounded DSP queues between UI steps so long gesture sequences
+   do not create artificial EVENT DROP warnings. This is queue-service coverage,
+   not a simulation of the real interrupt cadence or an audio deadline test. */
 static int32_t sim_audio_drain[FM1_BLOCK_WORDS];
 static uint32_t sim_audio_peak;
 static uint32_t sim_audio_clipped_samples;
