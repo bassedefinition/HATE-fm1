@@ -370,7 +370,7 @@ def main() -> int:
              "SAMPLER parameter mode", "SAMPLER parameter attack", "SAMPLER parameter release",
              "SAMPLER slot start", "SAMPLER slot end", "SAMPLER slot mode",
              "SAMPLER slot attack", "SAMPLER slot release", "SAMPLER parameter head", "SAMPLER parameter tail",
-             "SAMPLER mute", "SAMPLER render active", "SAMPLER loading", "SAMPLER slot gain", "SAMPLER slot pan L",
+             "SAMPLER mute", "SAMPLER render active", "SAMPLER loading", "SAMPLER peak state", "SAMPLER slot gain", "SAMPLER slot pan L",
              "SAMPLER slot pan R", "SAMPLER slot step", "SAMPLER voice index"),
             sampler_bss_symbols, sampler_bss_sections,
         ):
