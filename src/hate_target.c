@@ -1625,6 +1625,10 @@ static void draw_global(void)
 {
     uint32_t overruns = g_audio_overruns > 999u ? 999u : g_audio_overruns;
     uint32_t short_intervals = g_audio_short_intervals > 999u ? 999u : g_audio_short_intervals;
+    uint16_t peak_color = g_audio_peak_percent >= 100u ? C_RED :
+                          g_audio_peak_percent >= 80u ? C_AMBER : C_WHITE;
+    uint16_t overrun_color = overruns ? C_RED : C_WHITE;
+    uint16_t short_color = short_intervals ? C_AMBER : C_WHITE;
     char digits[4];
 
     fm1_screen_fill(8u, 66u, 104u, 72u, C_PANEL);
@@ -1660,7 +1664,7 @@ static void draw_global(void)
         digits[1] = (char)('0' + (g_audio_peak_percent / 10u) % 10u);
         digits[2] = (char)('0' + g_audio_peak_percent % 10u);
         digits[3] = 0;
-        draw_text(82u, 174u, digits, 1u, C_WHITE, C_BG);
+        draw_text(82u, 174u, digits, 1u, peak_color, C_BG);
         draw_text(101u, 174u, "PCT", 1u, C_MUTED, C_BG);
     } else {
         draw_text(82u, 174u, "WAIT", 1u, C_MUTED, C_BG);
@@ -1670,14 +1674,14 @@ static void draw_global(void)
     digits[1] = (char)('0' + (overruns / 10u) % 10u);
     digits[2] = (char)('0' + overruns % 10u);
     digits[3] = 0;
-    draw_text(165u, 174u, digits, 1u, C_WHITE, C_BG);
+    draw_text(165u, 174u, digits, 1u, overrun_color, C_BG);
 
     draw_text(9u, 190u, "SHORT", 1u, C_CYAN, C_BG);
     digits[0] = (char)('0' + short_intervals / 100u);
     digits[1] = (char)('0' + (short_intervals / 10u) % 10u);
     digits[2] = (char)('0' + short_intervals % 10u);
     digits[3] = 0;
-    draw_text(45u, 190u, digits, 1u, C_WHITE, C_BG);
+    draw_text(45u, 190u, digits, 1u, short_color, C_BG);
     draw_text(9u, 212u, "K1 TEMPO  K2 SWING", 1u, C_MUTED, C_BG);
 }
 
