@@ -531,6 +531,17 @@ int main(void)
     sim_controls.buttons = 0u;
     groove_screen_control();
 
+    /* The main mixer must carry explicit mute markers for the three silent
+       tracks while the SAMPLER remains live. */
+    sim_controls.buttons = 1u << 8; /* HOME -> MIXER */
+    groove_screen_control();
+    sim_controls.buttons = 0u;
+    groove_screen_control();
+    assert(pixel(50u, 65u) == 0xF800u);  /* DRUM M marker */
+    assert(pixel(108u, 65u) == 0xF800u); /* BASS M marker */
+    assert(pixel(166u, 65u) == 0xF800u); /* DX M marker */
+    save_ppm("build/ui-mixer-muted.ppm");
+
     /* EDIT is a one-tap route to the BASS sound page. Capture the three
        oscillator/filter/envelope banks and exercise the mode selector. */
     sim_controls.buttons = 1u << 6; /* EDIT */
