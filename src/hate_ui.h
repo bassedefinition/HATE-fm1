@@ -48,11 +48,12 @@ typedef enum {
     HATE_UI_MIX_FILTER
 } hate_ui_mix_bank;
 
+/* The four focused-voice mixer encoders map to live DSP parameters. */
 typedef enum {
     HATE_UI_VOICE_LEVEL = 0,
     HATE_UI_VOICE_PAN,
-    HATE_UI_VOICE_SEND,
-    HATE_UI_VOICE_TONE
+    HATE_UI_VOICE_TONE,
+    HATE_UI_VOICE_DRIVE
 } hate_ui_voice_param;
 
 typedef enum {
