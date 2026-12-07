@@ -212,6 +212,21 @@ static void test_drum_sound_voice_editor_controls(void)
     assert(hate_ui_press_white_key(&ui, 12u).type == HATE_UI_ACT_NONE);
 }
 
+static void test_global_tempo_and_swing_controls(void)
+{
+    hate_ui_state ui;
+    hate_ui_init(&ui);
+    (void)hate_ui_press_button(&ui, HATE_UI_BTN_GLO);
+    hate_ui_action a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K1, 12);
+    assert(a.type == HATE_UI_ACT_GLOBAL_PARAM_DELTA);
+    assert(a.index == 0u && a.value == 12);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K2, -8);
+    assert(a.type == HATE_UI_ACT_GLOBAL_PARAM_DELTA);
+    assert(a.index == 1u && a.value == -8);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K3, 1);
+    assert(a.type == HATE_UI_ACT_NONE);
+}
+
 static void test_sampler_sound_page_controls(void)
 {
     hate_ui_state ui;
@@ -298,6 +313,7 @@ int main(void)
     test_algorithm_and_presets_controls();
     test_bass_sound_page_controls();
     test_drum_sound_voice_editor_controls();
+    test_global_tempo_and_swing_controls();
     test_sampler_sound_page_controls();
     test_voice_focus_does_not_leak_into_main_mixer();
     test_transport_buttons();
