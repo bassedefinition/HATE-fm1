@@ -473,6 +473,8 @@ def main() -> int:
         within("LIVE runtime state", live_state, live_section)
         require(live_state[2] <= 16384,
                 f"LIVE runtime state unexpectedly large: {live_state[2]} bytes")
+        require(app_render[2] <= 256,
+                f"FM-1 app mixer/limiter hook unexpectedly large: {app_render[2]} bytes")
         require(dsp_render[2] <= 4096,
                 f"target DRUM render routine unexpectedly large: {dsp_render[2]} bytes")
         require(bass_render[2] <= 4096,
