@@ -191,6 +191,19 @@ def main() -> int:
             section_containing("hate_target.c.o", ".bss", item)
             for item in (clock_last_ms, clock_remainder, target_tick)
         ]
+        audio_peak_percent = symbol("g_audio_peak_percent")
+        audio_overruns = symbol("g_audio_overruns")
+        audio_short_intervals = symbol("g_audio_short_intervals")
+        audio_stats_last_ms = symbol("g_audio_stats_last_ms")
+        audio_stats_valid = symbol("g_audio_stats_valid")
+        audio_health_symbols = (
+            audio_peak_percent, audio_overruns, audio_short_intervals,
+            audio_stats_last_ms, audio_stats_valid,
+        )
+        audio_health_sections = [
+            section_containing("hate_target.c.o", ".bss", item)
+            for item in audio_health_symbols
+        ]
         target_bass_ui_sections = [
             section_containing("hate_target.c.o", ".bss", item)
             for item in (bass_gate_active, bass_gate_tick, bass_params_valid,
@@ -341,6 +354,11 @@ def main() -> int:
             ("Clock last-ms state", clock_last_ms),
             ("Clock fractional remainder", clock_remainder),
             ("Target tick accumulator", target_tick),
+            ("Audio peak percent", audio_peak_percent),
+            ("Audio overrun counter", audio_overruns),
+            ("Audio short-interval counter", audio_short_intervals),
+            ("Audio stats timestamp", audio_stats_last_ms),
+            ("Audio stats valid flag", audio_stats_valid),
             ("DRUM sine table", wavetable),
             ("DRUM voice states", voices),
             ("LIVE runtime state", live_state),
@@ -434,6 +452,13 @@ def main() -> int:
         ):
             within(name, sym, sec)
         for name, sym, sec in zip(
+            ("Audio peak percent", "Audio overrun counter", "Audio short-interval counter",
+             "Audio stats timestamp", "Audio stats valid flag"),
+            audio_health_symbols,
+            audio_health_sections,
+        ):
+            within(name, sym, sec)
+        for name, sym, sec in zip(
             ("BASS gate active", "BASS gate tick", "BASS params valid",
              "BASS UI params", "BASS UI cache", "UI peak meter cache",
              "UI peak meter clock"),
@@ -513,6 +538,8 @@ def main() -> int:
         require(clock_last_ms[2] == 4 and clock_remainder[2] == 4 and
                 target_tick[2] == 8,
                 "target clock accumulator state has unexpected size")
+        require(tuple(item[2] for item in audio_health_symbols) == (2, 4, 4, 4, 1),
+                "audio runtime health state has unexpected size")
         require(bass_gate_active[2] == 4 and bass_params_valid[2] == 4 and
                 bass_gate_tick[2] == 8,
                 "BASS gate/control state has unexpected size")
@@ -577,6 +604,7 @@ def main() -> int:
             f"UI peak meters: four byte-sized engine peak holds, UI cache {meter_drawn[2]} bytes",
             f"GLOBAL tempo/swing state: {tempo_bpm[2] + global_swing[2]} bytes (16-bit BPM, 8-bit swing)",
             f"Clock runtime state: {clock_last_ms[2] + clock_remainder[2] + target_tick[2]} bytes (millis, fraction, 64-bit tick)",
+            f"Audio health state: {sum(item[2] for item in audio_health_symbols)} bytes (peak %, overruns, short intervals, timestamp, valid)",
             f"SAMPLER UI params/cache: {sampler_ui_params[2]}/{sampler_ui_cache[2]} bytes (8 values per slot)",
             f"RAM0 static sections: data {ram0_data[2]} + BSS {ram0_bss[2]} = {ram0_static} / {ram0_window} bytes",
             f"RAM0 window remainder: {ram0_window - ram0_static} bytes (not a runtime free-RAM measurement)",
