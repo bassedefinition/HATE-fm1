@@ -50,7 +50,7 @@ The current target diagnostic view reports the internal 120 BPM clock and physic
 Main mixer shows four channel strips in a single view:
 
 - DRUM / BASS / DX / SAMPLER.
-- Level meter, numeric level, pan and mute/solo state.
+- Numeric level, pan, independent peak meter and explicit mute state; solo is not implemented.
 - K1–K4 map to the four track levels by default.
 - SELECT toggles the two banks that are currently routed across all four target tracks: LEVEL / PAN. SEND and per-track FILTER stay out of the main mixer until the shared FX/filter routing is implemented; they are not exposed as placebo controls.
 - The mixer shows independent per-track peak meters (post-track gain/pan) and explicit mute markers. Meter decay is handled in the audio renderers; the UI only samples and draws the compact meter strips.
@@ -94,8 +94,8 @@ These are static SVG screen studies at 240 × 240, not a hardware build. CI also
 1. Open each LIVE destination from any page with one short tap.
 2. Launch any of the 16 clips with one key press; queued state appears before launch and playing state after quantization.
 3. Mute/unmute each main track and each drum voice with one key press.
-4. Change each main track level with its corresponding encoder without changing focus.
-5. Change PAN/SEND bank using SELECT and see labels/units before turning K1–K4.
+4. Change each main track level/pan with its corresponding encoder without changing focus.
+5. Change LEVEL/PAN bank using SELECT and see labels before turning K1–K4.
 6. Trigger all visual effects while dense playback runs; no audio deadline miss and no delayed input.
 7. Disable animations; every state remains equally understandable.
 8. Replace a clip only after explicit destructive confirmation; normal launch never prompts.
@@ -117,5 +117,5 @@ A dedicated sound-design page is separate from the three always-available LIVE e
 - The 240 × 240 page uses four compact parameter cards with numeric readouts and bars. Pixel feedback is event-driven; there is no continuous animation. The host UI twin captures OSCILLATOR, FILTER and SUB-mode screens as regression artifacts.
 - DRUM SOUND has a KIT overview plus SOURCE (PITCH / NOISE / TONE), HIT (DECAY / PUNCH / CHOKE), AMP (LEVEL / PAN / DRIVE) and MIX (kit-bus LEVEL / PAN / FILTER) banks. All twelve voices are directly selectable; K4 cycles voice focus. Four factory kits set real per-voice parameters; manual edits show CUSTOM.
 - DX SOUND has ALGORITHM (algorithm, feedback, output, operator focus), ENVELOPE (attack, decay, sustain, release) and OPERATOR (ratio, operator level, modulation index, operator focus) banks. The first six white keys select operators 1–6; K4 also cycles operator focus. Four factory DX sounds are connected.
-- SAMPLER SOUND has four sample slots with a cached PCM waveform preview, LEVEL / PAN / PITCH controls and a REGION bank with START / END trim and LOOP; the region page overlays trim points on the waveform. White keys select KICK / SNARE / HAT / CLAP slots; K4 cycles slots. PRESETS cycles four parameter banks. Sample import is not yet exposed in the UI.
+- SAMPLER SOUND has four sample slots with a cached PCM waveform preview, a SOUND bank (LEVEL / PAN / PITCH), a REGION bank (START / END trim and SHOT / LOOP / REVERSE / REVERSE-LOOP), and an ENVELOPE bank (ATTACK / RELEASE). The region page overlays trim points on the waveform; the envelope page gives K1/K2 wider cards and leaves K3 inactive. White keys select KICK / SNARE / HAT / CLAP slots; K4 cycles slots. PRESETS recalls four factory sample banks, including distinct envelope settings. Sample import is not yet exposed in the UI.
 - PRESETS cycles the selected track's factory sound/kit/bank from any page. Manual sound edits mark the current choice CUSTOM; turning PRESETS recalls a factory selection.
