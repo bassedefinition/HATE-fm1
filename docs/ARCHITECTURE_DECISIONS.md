@@ -48,7 +48,7 @@ Date: 2026-12-07. These decisions define constraints for prototypes; they do not
 - PART MUTE: four main tracks and individual DRUM voices, with DRUM master mute distinct from voice mutes.
 - MIXER: main track and drum-voice level/pan/mute/solo/meter controls with master close at hand.
 
-Provisional mapping: HOME → MIXER, SAVE → CLIPS/LAUNCH, SEQ → PART MUTE; GLO → GLOBAL; EDIT → SOUND. ALGORITHM selects the active track; PRESETS is reserved for preset selection. Physical scan-code validation remains open.
+Provisional mapping: HOME → CLIPS, SEQ → PART MUTE, GLO → MIXER. Physical scan-code validation remains open.
 
 ## ADR-010 — Minimal instrument UI with bounded pixel feedback
 
@@ -64,7 +64,7 @@ Provisional mapping: HOME → MIXER, SAVE → CLIPS/LAUNCH, SEQ → PART MUTE; G
 
 ## ADR-013 — BASS is one track with three synthesized modes
 
-**Decision:** BASS is one track with ACID 303, SUB 808 and REESE modes. The host reference and a separate fixed-point target renderer implement monophonic ACID, sub-octave SUB and two-oscillator REESE. Target stereo width, hardware-facing parameter mapping and real-time performance are not yet validated.
+**Decision:** BASS is one track with ACID 303, SUB 808 and REESE modes. Current host reference implements monophonic ACID, sub-octave SUB and two-oscillator REESE. Stereo width and target performance are not yet implemented or claimed.
 
 ## ADR-014 — FM-1 target platform and .fwsc packaging
 
@@ -96,7 +96,7 @@ Provisional mapping: HOME → MIXER, SAVE → CLIPS/LAUNCH, SEQ → PART MUTE; G
 
 **Reason:** The FM-1 target runtime uses stereo Q23 blocks. Keeping the host graph's output contract aligned with the target makes later integration measurable and reduces conversion ambiguity.
 
-**Limit:** The host graph is the complete DRUM/BASS reference, while the target now integrates fixed-point DRUM, BASS and DX engines. SAMPLER, target audio interrupt timing, combined worst-case profiling, master FX and full four-track integration remain open.
+**Limit:** The current graph is host-reference only. DX and SAMPLER are not implemented; target floating-point cost, audio interrupt timing, master FX and full target integration remain open.
 
 ## ADR-018 — Audio callback owns voice state
 
@@ -115,49 +115,25 @@ Provisional mapping: HOME → MIXER, SAVE → CLIPS/LAUNCH, SEQ → PART MUTE; G
 **Limit:** Velocity and probability are currently shared per step; accent is per voice. Four hits per step is a deliberate initial bound, not a final sound-design limitation. Host tests validate a full 448-event four-track cycle; target RAM and scheduling deadlines still require measurement.
 
 
-## ADR-020 — Fixed-point target BASS is isolated from the host renderer
+## ADR-020 — reference firmware is the primary interaction and validation reference
 
-**Decision:** The FM-1 target uses a separate integer-only BASS renderer with its own bounded note-event and parameter SPSC queues. The host floating-point BASS implementation is not linked into the target audio callback.
+**Decision:** Use the user's reference firmware firmware (B5.27) as the primary reference for lessons already solved on the FM-1, especially where reference firmware corrected other firmware's navigation and workflow friction. HATE remains its own product: reuse proven principles and verified behaviour, not reference firmware's application source or its entire button map.
 
-**Reason:** The PI32v2 target requires bounded work and predictable memory. A dedicated target implementation keeps transcendental math and host libm out of the audio interrupt, while preserving the same three musical modes.
+**Transfer into HATE:**
 
-**Current scope:** One monophonic voice, ACID/SUB/REESE, Q0.32 pitch table, bounded glide/release, fixed-point filter and whole-part mute. BASS events are routed from the LIVE scheduler; a seeded 16-step BASS clip launches with DRUM. Track level/filter and global master gain are bound; EDIT opens a three-bank SOUND page for the twelve target parameters.
+- **One navigation source of truth:** keep page families and button-to-page routing centralized (the role served by reference firmware's `GRPS` table). Avoid scattered per-screen navigation exceptions and redundant paths.
+- **No hidden essential actions:** make performance destinations reachable from anywhere in one short press. Preserve HATE's explicit LIVE requirement (CLIPS / PART MUTE / MIXER); do not copy reference firmware's physical button assignments when they conflict with that requirement.
+- **A useful HOME, not a dead-end landing page:** HOME should give an immediate overview of the active musical state and the controls that matter now. HATE's one-tap CLIPS destination remains intact; its Studio overview/mixer must still be a first-class, obvious destination.
+- **Global save/launch workflow:** preserve the useful reference firmware principle that launch is never buried behind a local editor. HATE must expose clip launch and queued-state feedback from its dedicated LIVE path, while SAVE remains a distinct, safe project/clip persistence action.
+- **Sound selection stays predictable:** use one consistent PRESETS-style sound-selection entry point per instrument family; do not make users hunt through oscillator, edit and utility pages to change a sound.
+- **Contextual pages, consistent encoder grammar:** page groups may differ by instrument, but the four encoders must keep persistent labels/values and predictable focus. Reuse reference firmware's track-aware page organization without copying its engine-specific page lists.
+- **PULSE/DRUM workflow:** reference firmware's separation of kit, sound, source, filter, hit, amp and mix is a useful organizational precedent. HATE's synthesized DRUM voice pages should expose the most-used controls first and keep per-voice mixing distinct from the main four-track mixer.
+- **Robustness is part of the feature:** adapt reference firmware's PC-twin philosophy: exercise the actual portable firmware/UI logic with simulated keys, encoders, display, timing, storage and fault injection. Add interruption/power-loss save tests, damaged-project fuzzing, MIDI/editor round-trips and bounded-render stress tests as the relevant HATE subsystems arrive.
 
-**Gate:** The linker map verifies target code/table/state placement in RAM. This does not prove execution time. Measure worst-case DRUM+BASS+DX block cost and stack headroom on a validated PI32v2 timing method before adding SAMPLER or declaring the audio deadline safe.
+**Do not transplant without measurement:**
 
+- reference firmware's dual-core / 32-voice / 64-sample audio architecture is evidence that the FM-1 can support a more ambitious design, not proof that HATE's current target graph should use the same scheduling or voice budget. HATE keeps its single-core-correctness-first decision until target profiling justifies parallel work.
+- reference firmware's 128-step sequencer, engine-specific pages, project format, sound engines and exact key gestures are not automatically HATE requirements. HATE's current compact 64-step model and four fixed instrument roles remain the product baseline unless separately revised.
+- Pixel animation remains event-driven, bounded and outside the audio callback; the static state must always communicate the same information.
 
-## ADR-021 — BASS sound design uses an explicit EDIT page and three parameter banks
-
-**Decision:** EDIT opens a dedicated BASS SOUND page. SELECT cycles OSCILLATOR, FILTER and ENVELOPE banks; K1–K4 edit the four parameters displayed in the active bank.
-
-**Reason:** The three one-tap LIVE essentials (CLIPS, PART MUTE and MIXER) must remain directly reachable without modifier gestures. Sound design is a separate workflow and should not overload the mixer or the performance matrix.
-
-**Current scope:** ACID/SUB/REESE mode, waveform, tune, detune, cutoff, resonance, envelope modulation, drive, decay, accent, sub mix and voice level are exposed on the EDIT → SOUND page. Changes pass through the bounded target parameter queue and are applied at audio-block boundaries.
-
-**Gate:** This is currently BASS-only. DX and SAMPLER sound pages must follow their engine models; no unsupported parameter controls should be shown as functional.
-
-## ADR-022 — reference firmware is the read-only interaction reference
-
-**Decision:** Use the user's reference firmware firmware as the primary reference for interaction decisions already refined beyond other firmware. reference firmware is strictly read-only in this workflow: inspect its observable behaviour, documentation and source to understand it, but never create branches, commits, edits, releases or other writes in the reference firmware repository.
-
-**Verified interaction lessons to transfer into HATE:**
-
-- **HOME is the mixer.** reference firmware's HOME/TRACKS page is the four-track mixer with LEVEL, PAN, MUTE and SOLO. HATE's HOME short tap opens its main MIXER.
-- **SAVE is a global LAUNCH entry.** reference firmware's SAVE button opens the clip-launch page from anywhere; its SAVE page family then leads into SONG/PROJECT and related project operations. HATE's SAVE short tap opens CLIPS from anywhere. Project persistence remains a separate unfinished HATE feature; do not claim a save is complete.
-- **ALGORITHM selects the track.** Keep one global active-track selector for DRUM, BASS, DX and SAMPLER. It also selects which engine's SOUND page is in focus.
-- **PRESETS is the only sound-selection door.** Do not scatter preset selection across engine pages. The physical PRESETS encoder now cycles four original BASS and four original DX factory presets. DX SOUND has ALGORITHM / ENVELOPE / OPERATOR banks and direct six-operator focus; DRUM/SAMPLER catalogs and persistent preset recall remain future work.
-- **One centralized GRPS-style page map.** reference firmware uses one authoritative group table to map a button and track family to its ordered pages, and resolves a page back to its owning button. HATE now begins with one central route table for its top-level destinations; extend that same source of truth as engine page groups arrive. Avoid duplicate routes to the same page without a deliberate reason.
-- **Distinct domains.** Keep HOME/MIXER, GLO/GLOBAL, SAVE/LAUNCH and EDIT/SOUND separate. SELECT changes the current page/parameter bank; K1–K4 keep visible context labels.
-- **PULSE page hierarchy.** Reuse KIT → SOUND → SOURCE → FILTER → HIT → AMP → MIX as an organizational reference for HATE's synthesized DRUM voices, adapting it to HATE's engine.
-
-**Validation lessons to transfer:**
-
-- reference firmware's PC twin runs the firmware against a simulated FM-1 HAL, drives physical buttons/keys and the web-editor protocol, simulates restarts/power cuts, and checks audio/UI behaviour under measured simulated time.
-- reference firmware's store tests inject power loss at every erase/program operation (39 cut points in the current test) and require either the complete previous project or the complete new one to survive.
-- reference firmware fuzzes project files, legacy project/record formats, user sound slots and slices, FM6/SYN images, sound-bank data and editor frames. MIDI has dedicated parser tests and end-to-end twin scenarios.
-- HATE should build the same progression when corresponding subsystems exist: parser fuzzing, MIDI/editor round-trips, project save/load round-trips and systematic power-cut testing.
-- Profile audio and UI together under worst-case load; UI animation and storage must never block the audio deadline.
-
-**Do not copy without measurement:** reference firmware's float audio engine, dual-core scheduling, voice count, sequencer length, exact gesture timing, engine code or project format are not HATE requirements. HATE keeps its independent four-track model and bounded target path until target profiling supports a change.
-
-**Boundary:** No reference firmware source file is copied into HATE. This ADR records design and validation lessons only; HATE remains a clean-room, independent implementation.
+**Acceptance:** before freezing the HATE navigation and LIVE UX, compare each common task against the reference firmware workflow: select a sound, reach the mixer, launch a clip/scene, save and restore a project, edit a step, mute a part, and recover from an interrupted save. Record any extra press, ambiguous state or hidden action as a defect to remove or justify.
