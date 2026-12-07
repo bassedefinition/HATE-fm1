@@ -19,6 +19,8 @@ int hate_target_dsp_post_master_params(uint8_t level, uint8_t pan,
 int hate_target_dsp_post_kick(uint8_t velocity);
 void hate_target_dsp_set_mute_mask(uint16_t mute_mask);
 uint8_t hate_target_dsp_beat_count(void);
+/* Peak hold in 0..127, updated by the audio renderer without UI work. */
+uint8_t hate_target_dsp_peak_level(void);
 /* Twelve-voice sample-free fixed-point DRUM engine; stereo signed Q23. */
 int hate_target_dsp_render(int32_t *stereo_q23, unsigned frames, uint8_t running);
 
