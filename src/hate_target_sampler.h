@@ -24,6 +24,7 @@ int hate_target_sampler_post_params(uint8_t slot, uint8_t level,
                                     uint8_t end, uint8_t mode, uint8_t attack,
                                     uint8_t release); /* SHOT / LOOP / REVERSE / REVERSE_LOOP */
 void hate_target_sampler_set_muted(uint8_t muted);
+uint8_t hate_target_sampler_peak_level(void);
 uint16_t hate_target_sampler_slot_length(uint8_t slot);
 int hate_target_sampler_preview(uint8_t slot, uint8_t bucket,
                                 uint8_t buckets, int16_t *minimum,
