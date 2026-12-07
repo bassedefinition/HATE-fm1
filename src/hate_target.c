@@ -21,6 +21,7 @@
 #define C_PURPLE   0xB01Fu
 #define C_RED      0xF800u
 #define C_AMBER    0xFEA0u
+#define HATE_AUDIO_HARDWARE_RATE 44118u /* FM1 Core audio timing rate */
 
 /* Raw panel IDs: button IDs 0..13; note-key IDs 0..26 are chromatic F3..G5.
    Four black keys are not assigned to scenes until their physical mapping is verified. */
@@ -1079,7 +1080,7 @@ static void update_audio_stats(void)
 
     fm1_audio_stats_read(&stats);
     clock = fm1_device_clock();
-    block_ticks = (uint32_t)((uint64_t)clock * FM1_BLOCK_FRAMES / 44118u);
+    block_ticks = (uint32_t)((uint64_t)clock * FM1_BLOCK_FRAMES / HATE_AUDIO_HARDWARE_RATE);
     peak_percent = 0u;
     if (block_ticks != 0u) {
         uint64_t percent = (uint64_t)stats.peak_ticks * 100u / block_ticks;
@@ -1664,7 +1665,7 @@ static void draw_global(void)
         digits[2] = (char)('0' + g_audio_peak_percent % 10u);
         digits[3] = 0;
         draw_text(82u, 174u, digits, 1u, C_WHITE, C_BG);
-        draw_text(101u, 174u, "%", 1u, C_MUTED, C_BG);
+        draw_text(101u, 174u, "PCT", 1u, C_MUTED, C_BG);
     } else {
         draw_text(82u, 174u, "WAIT", 1u, C_MUTED, C_BG);
     }
