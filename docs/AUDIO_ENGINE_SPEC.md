@@ -18,7 +18,7 @@ The target application uses the same LIVE/control scheduler but a separate fixed
 1. The control task advances the internal clock and queues due DRUM, BASS, DX and SAMPLER events into bounded engine queues.
 2. The DRUM renderer initializes the stereo signed accumulator for the 128-frame block.
 3. BASS, DX and SAMPLER add their per-track output into the wider signed 32-bit accumulator. The intermediate sum may exceed Q23 but remains bounded by the four engine outputs and is not exposed as final audio.
-4. The app render hook applies one shared rational soft limiter to every output sample, then returns bounded signed Q23 stereo to FM-1 Core.
+4. The app render hook applies one shared piecewise fixed-point soft limiter to every output sample, then returns bounded signed Q23 stereo to FM-1 Core.
 5. The FM-1 audio callback owns the final block; render code and lookup tables are placed in the designated volatile-RAM regions.
 
 Track level, pan and mute are connected for all four target engines. The master potentiometer is incorporated into the per-track gains. A shared send/FX/filter graph, solo, external sample import and project persistence are not yet implemented. The limiter is not a substitute for mastering or a complete FX chain.
