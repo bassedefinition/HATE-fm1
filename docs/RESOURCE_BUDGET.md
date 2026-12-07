@@ -16,11 +16,11 @@ The `.fwsc` is produced by the FM-1 target toolchain and package builder. It has
 
 | Linker output section | Size |
 |---|---:|
-| `.ram0_data` | 87,072 bytes |
+| `.ram0_data` | 87,040 bytes |
 | `.ram0_bss` | 201,768 bytes |
-| **Static total** | **288,840 bytes** |
+| **Static total** | **288,808 bytes** |
 | RAM0 VMA window | 523,776 bytes |
-| Window remainder after these two sections | 234,936 bytes |
+| Window remainder after these two sections | 234,968 bytes |
 
 The remainder is **not** a measurement of free runtime RAM. Stack high-water, allocator behaviour, interrupt nesting and SDK/runtime reservations have not been measured. Do not treat the remainder as an application heap budget. The GLOBAL audio-health sampler also uses a 16-byte local `fm1_audio_stats` snapshot on the control-task stack every 250 ms; this is not included in the static BSS totals.
 
