@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit the FM-1 map for target DRUM/BASS engines, UI state and queues."""
+"""Audit the FM-1 map for all four target engines, audio code, UI state and queues."""
 
 from __future__ import annotations
 
