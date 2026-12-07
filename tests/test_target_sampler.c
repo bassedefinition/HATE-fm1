@@ -304,6 +304,39 @@ static void test_level_and_pan_are_live_on_active_voice(void)
     assert(out[0] != 0 && out[1] == 0); /* live pan hard-left on same voice */
 }
 
+static void test_attack_release_envelopes(void)
+{
+    static int16_t pcm[HATE_TARGET_SAMPLER_MAX_FRAMES];
+    int32_t out[HATE_TARGET_SAMPLER_BLOCK_FRAMES * 2u];
+    for (unsigned i = 0; i < HATE_TARGET_SAMPLER_MAX_FRAMES; ++i)
+        pcm[i] = 20000;
+
+    hate_target_sampler_init();
+    hate_target_sampler_set_muted(1u);
+    assert(hate_target_sampler_render(out, HATE_TARGET_SAMPLER_BLOCK_FRAMES, 1u) == 0);
+    assert(hate_target_sampler_load_sample(0u, pcm, HATE_TARGET_SAMPLER_MAX_FRAMES) == 0);
+    hate_target_sampler_set_muted(0u);
+    assert(hate_target_sampler_post_params(0u, 127u, 64u, 64u, 0u, 127u,
+        HATE_TARGET_SAMPLER_MODE_SHOT, 127u, 0u) == 0);
+    assert(hate_target_sampler_post_trigger(0u, 127u) == 0);
+    memset(out, 0, sizeof(out));
+    assert(hate_target_sampler_render(out, HATE_TARGET_SAMPLER_BLOCK_FRAMES, 1u) == 0);
+    assert(out[0] == 0 && out[1] == 0);
+    assert(out[254] > out[2]); /* attack ramps up over the first 128 frames */
+
+    hate_target_sampler_init();
+    hate_target_sampler_set_muted(1u);
+    assert(hate_target_sampler_render(out, HATE_TARGET_SAMPLER_BLOCK_FRAMES, 1u) == 0);
+    assert(hate_target_sampler_load_sample(0u, pcm, HATE_TARGET_SAMPLER_MAX_FRAMES) == 0);
+    hate_target_sampler_set_muted(0u);
+    assert(hate_target_sampler_post_params(0u, 127u, 64u, 64u, 0u, 127u,
+        HATE_TARGET_SAMPLER_MODE_SHOT, 0u, 127u) == 0);
+    assert(hate_target_sampler_post_trigger(0u, 127u) == 0);
+    memset(out, 0, sizeof(out));
+    assert(hate_target_sampler_render(out, HATE_TARGET_SAMPLER_BLOCK_FRAMES, 1u) == 0);
+    assert(out[0] > out[254]); /* release fades the one-shot from its start region */
+}
+
 static void test_parameter_queue_and_stereo_pan(void)
 {
     int32_t out[HATE_TARGET_SAMPLER_BLOCK_FRAMES * 2u];
@@ -351,6 +384,7 @@ int main(void)
     test_slot_level_controls_audio_gain();
     test_four_voice_polyphony_and_voice_stealing();
     test_level_and_pan_are_live_on_active_voice();
+    test_attack_release_envelopes();
     test_parameter_queue_and_stereo_pan();
     puts("HATE target fixed-point PCM sampler tests passed");
     return 0;
