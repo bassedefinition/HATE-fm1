@@ -14,7 +14,7 @@ The layout is deliberately static and information-dense. The screen does not con
 
 ## LIVE destinations
 
-The physical entry points follow the reference firmware grammar: HOME opens MIXER, SAVE opens CLIPS/LAUNCH from anywhere, SEQ opens PART MUTE, GLO opens GLOBAL and EDIT opens the selected track's SOUND page. ALGORITHM selects the active HATE track. PRESETS is the single sound-selection entry point. Its four DRUM kits, four BASS presets, four DX presets and four SAMPLER parameter banks are connected. These top-level routes are owned by one central HATE UI route table.
+The physical entry points follow HATE's one-tap navigation grammar: HOME opens MIXER, SAVE opens CLIPS/LAUNCH from anywhere, SEQ opens PART MUTE, GLO opens GLOBAL and EDIT opens the selected track's SOUND page. ALGORITHM selects the active HATE track. PRESETS is the single sound-selection entry point. Its four DRUM kits, four BASS presets, four DX presets and four factory SAMPLER banks are connected. These top-level routes are owned by one central HATE UI route table.
 
 The clip launcher supports a 4 × 4 availability grid, queued per-track launches, 16th-note quantized activation, last-request-wins replacement before the boundary, synchronized scene launches across populated tracks, and quantized track/all-track stop. Empty cells in a scene leave their tracks unchanged. On the FM-1 target, DRUM, BASS, DX and SAMPLER slot 01 are seeded with 16-step phrases. PLAY queues all four clips together; their events pass through the LIVE scheduler and bounded SPSC queues to the fixed-point engines.
 
