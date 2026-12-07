@@ -73,6 +73,7 @@ static uint16_t dx_release_step, dx_feedback_q15, dx_level_q15;
 static uint16_t dx_pan_left_q15, dx_pan_right_q15;
 static uint32_t dx_age;
 static volatile uint8_t dx_muted;
+static volatile uint8_t dx_peak_level;
 
 static FM1_AUDIO_CODE uint32_t dx_clamp_increment(uint32_t value)
 {
@@ -120,6 +121,7 @@ void hate_target_dx_init(void)
     dx_param_head=dx_param_tail=0u;
     dx_age=0u;
     dx_muted=0u;
+    dx_peak_level=0u;
     dx_params.algorithm=2u;
     dx_params.feedback=24u;
     dx_params.attack=12u;
@@ -353,6 +355,7 @@ static inline __attribute__((always_inline)) int32_t dx_render_voice(dx_voice *v
 FM1_AUDIO_CODE int hate_target_dx_render(int32_t *stereo_q23,unsigned frames,
                                           uint8_t running)
 {
+    uint32_t block_peak=0u;
     if(!stereo_q23||frames>HATE_TARGET_DX_MAX_FRAMES)return -1;
     dx_apply_queues(running);
     for(unsigned frame=0;frame<frames;frame++) {
@@ -369,7 +372,11 @@ FM1_AUDIO_CODE int hate_target_dx_render(int32_t *stereo_q23,unsigned frames,
             int32_t sample=dx_clip16(mix);
             int32_t left_sample=(sample*(int32_t)dx_pan_left_q15)>>15;
             int32_t right_sample=(sample*(int32_t)dx_pan_right_q15)>>15;
+            uint32_t left_peak=(uint32_t)(left_sample<0?-left_sample:left_sample)<<8;
+            uint32_t right_peak=(uint32_t)(right_sample<0?-right_sample:right_sample)<<8;
             int32_t left=stereo_q23[frame*2u]+left_sample*256;
+            if(left_peak>block_peak)block_peak=left_peak;
+            if(right_peak>block_peak)block_peak=right_peak;
             int32_t right=stereo_q23[frame*2u+1u]+right_sample*256;
             if(left>8388607)left=8388607;
             if(left< -8388608)left=-8388608;
@@ -379,7 +386,17 @@ FM1_AUDIO_CODE int hate_target_dx_render(int32_t *stereo_q23,unsigned frames,
             stereo_q23[frame*2u+1u]=right;
         }
     }
+    {
+        uint8_t level=(uint8_t)(block_peak>>16);
+        if(level>dx_peak_level)dx_peak_level=level;
+        else if(dx_peak_level)dx_peak_level--;
+    }
     return 0;
+}
+
+uint8_t hate_target_dx_peak_level(void)
+{
+    return dx_peak_level;
 }
 
 uint8_t hate_target_dx_active_voices(void)
