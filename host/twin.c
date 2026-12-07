@@ -97,7 +97,7 @@ static int ui(void)
     if (a.type != HATE_UI_ACT_PRESET_STEP || a.index != 2u || a.value != -1) return 1;
     a = hate_ui_press_white_key(&s, 5u);
     if (a.type != HATE_UI_ACT_DX_OPERATOR_FOCUS || a.index != 5u) return 1;
-    puts("TWIN: reference firmware-aligned routes, BASS/DX PRESETS and direct DX operator focus ok");
+    puts("TWIN: HATE one-tap routes, BASS/DX PRESETS and direct DX operator focus ok");
     return 0;
 }
 int main(int argc, char **argv)
