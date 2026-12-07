@@ -6,7 +6,7 @@ HATE is an independent firmware product for the M-VAVE FM-1. The musical applica
 
 The FM-1 uses the JieLi AC791N / WL82 family and PI32v2 (r3) toolchain. It is not an RP2040. The deliverable is an FM-1 .fwsc update package produced by the target linker and package builder; it is not a raw ELF or app binary.
 
-See [FWSC_BUILD_PATH.md](FWSC_BUILD_PATH.md) for the target dependency, toolchain and release gates.
+See [FWSC_BUILD_PATH.md](FWSC_BUILD_PATH.md) for the target dependency, toolchain and release gates. See [RESOURCE_BUDGET.md](RESOURCE_BUDGET.md) for the latest static RAM/flash snapshot and the runtime measurements still required.
 
 ## Product tracks
 
