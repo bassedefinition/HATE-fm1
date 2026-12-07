@@ -53,6 +53,7 @@ Main mixer shows four channel strips in a single view:
 - Level meter, numeric level, pan and mute/solo state.
 - K1–K4 map to the four track levels by default.
 - SELECT toggles the two banks that are currently routed across all four target tracks: LEVEL / PAN. SEND and per-track FILTER stay out of the main mixer until the shared FX/filter routing is implemented; they are not exposed as placebo controls.
+- The mixer shows independent per-track peak meters (post-track gain/pan) and explicit mute markers. Meter decay is handled in the audio renderers; the UI only samples and draws the compact meter strips.
 - MASTER output level is shown in the header and remains available on the physical MASTER pot.
 - A direct drum-voice mixer subview is selected from the same page family; select a voice with a white key, then adjust LEVEL / PAN / TONE / DRIVE with K1–K4. The controls now map to live DSP parameters; no placeholder SEND control is shown.
 - Target DRUM bus and per-voice level/pan/filter controls, BASS level/filter, DX level and SAMPLER per-slot level/pan are applied. The complete shared physical mixer/master routing, BASS pan/send and FX bus are not yet finished.
