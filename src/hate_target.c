@@ -107,6 +107,8 @@ static uint8_t g_dsp_shape_cache[HATE_UI_DRUM_VOICES][6];
 static uint8_t g_fx_active, g_fx_frame, g_seen_beat_count;
 static uint32_t g_fx_started_ms;
 static uint16_t g_fx_colour;
+static uint8_t g_meter_drawn[HATE_UI_TRACKS];
+static uint32_t g_meter_last_ms;
 
 static const uint8_t font5x7[36][5] = {
     {0x7Eu,0x11u,0x11u,0x11u,0x7Eu}, {0x7Fu,0x49u,0x49u,0x49u,0x36u},
@@ -1133,6 +1135,8 @@ static void draw_mixer(void)
         outline(x, 57u, 52u, 23u, focused_track == track ? C_WHITE : C_PANEL_2);
         draw_text(x + 6u, 65u, track_name[track], 1u,
                   focused_track == track ? C_BG : C_WHITE, bg);
+        if (g_ui.muted_parts & (uint16_t)(1u << track))
+            draw_text(x + 42u, 65u, "M", 1u, C_RED, bg);
     }
 
     if (g_ui.focused_drum_voice == HATE_UI_NO_DRUM_VOICE) {
@@ -1141,6 +1145,8 @@ static void draw_mixer(void)
     } else {
         draw_text(9u, 89u, drum_name[g_ui.focused_drum_voice], 1u, C_WHITE, C_BG);
         draw_text(65u, 89u, "DRUM VOICE", 1u, C_CYAN, C_BG);
+        if (g_ui.muted_parts & (uint16_t)(1u << (4u + g_ui.focused_drum_voice)))
+            draw_text(170u, 89u, "MUTE", 1u, C_RED, C_BG);
     }
 
     for (uint8_t knob = 0; knob < 4u; ++knob) {
@@ -1174,6 +1180,8 @@ static void draw_mixer(void)
         fm1_screen_fill(x + 6u, 174u, 40u, 5u, C_PANEL_2);
         fm1_screen_fill(x + 6u, 174u, (unsigned)value * 40u / 127u, 5u,
                         bar_colour);
+        if (g_ui.focused_drum_voice == HATE_UI_NO_DRUM_VOICE)
+            draw_text(x + 6u, 180u, "PK", 1u, C_MUTED, C_PANEL);
     }
     if (g_ui.focused_drum_voice == HATE_UI_NO_DRUM_VOICE) {
         draw_text(8u, 204u, "K1 DRUM K2 BASS K3 DX K4 SAMP", 1u, C_MUTED, C_BG);
@@ -1316,6 +1324,49 @@ static void draw_drum_sound(void)
     }
     draw_text(8u, 204u, "WHITE KEYS SELECT DRUM VOICE", 1u, C_MUTED, C_BG);
     draw_text(8u, 214u, "K1-K3 EDIT BANK  K4 NEXT VOICE", 1u, C_MUTED, C_BG);
+}
+
+static void draw_mixer_meter_strip(void)
+{
+    uint8_t peaks[HATE_UI_TRACKS] = {
+        hate_target_dsp_peak_level(),
+        hate_target_bass_peak_level(),
+        hate_target_dx_peak_level(),
+        hate_target_sampler_peak_level()
+    };
+    if (g_ui.view != HATE_UI_MIXER ||
+        g_ui.focused_drum_voice != HATE_UI_NO_DRUM_VOICE) return;
+    for (uint8_t track = 0; track < HATE_UI_TRACKS; ++track) {
+        unsigned x = 8u + (unsigned)track * 58u;
+        unsigned width = (unsigned)peaks[track] * 40u / 127u;
+        fm1_screen_fill(x + 6u, 188u, 40u, 3u, C_PANEL_2);
+        if (width)
+            fm1_screen_fill(x + 6u, 188u, width, 3u, track_colour[track]);
+        g_meter_drawn[track] = peaks[track];
+    }
+}
+
+static void update_mixer_meter_strip(void)
+{
+    uint32_t now = fm1_millis();
+    uint8_t peaks[HATE_UI_TRACKS];
+    if ((uint32_t)(now - g_meter_last_ms) < 45u) return;
+    g_meter_last_ms = now;
+    if (g_ui.view != HATE_UI_MIXER ||
+        g_ui.focused_drum_voice != HATE_UI_NO_DRUM_VOICE) return;
+    peaks[0] = hate_target_dsp_peak_level();
+    peaks[1] = hate_target_bass_peak_level();
+    peaks[2] = hate_target_dx_peak_level();
+    peaks[3] = hate_target_sampler_peak_level();
+    for (uint8_t track = 0; track < HATE_UI_TRACKS; ++track) {
+        if (peaks[track] == g_meter_drawn[track]) continue;
+        unsigned x = 8u + (unsigned)track * 58u;
+        unsigned width = (unsigned)peaks[track] * 40u / 127u;
+        fm1_screen_fill(x + 6u, 188u, 40u, 3u, C_PANEL_2);
+        if (width)
+            fm1_screen_fill(x + 6u, 188u, width, 3u, track_colour[track]);
+        g_meter_drawn[track] = peaks[track];
+    }
 }
 
 static void draw_sampler_waveform(uint8_t slot)
@@ -1510,6 +1561,7 @@ static void draw_ui_screen(void)
     else if (g_ui.view == HATE_UI_GLOBAL) draw_global();
     else if (g_ui.view == HATE_UI_SOUND) draw_sound();
     else draw_studio();
+    if (g_ui.view == HATE_UI_MIXER) draw_mixer_meter_strip();
     draw_pixel_fx();
     if (g_ui.view == HATE_UI_SOUND)
         draw_text(8u, 227u, "SOUND / SELECT BANK / K1-K4", 1u, C_MUTED, C_BG);
@@ -1629,6 +1681,9 @@ void groove_screen_init(void)
     memset(g_dsp_master_cache, 0xFF, sizeof(g_dsp_master_cache));
     memset(&g_controls, 0, sizeof(g_controls));
     g_message = "LIVE READY";
+    g_meter_last_ms = fm1_millis();
+    for (uint8_t track = 0; track < HATE_UI_TRACKS; ++track)
+        g_meter_drawn[track] = 0xFFu;
     g_initialized = 1u;
     g_dirty = 1u;
     draw_ui_screen();
@@ -1680,6 +1735,7 @@ void groove_screen_control(void)
     }
     update_pixel_fx();
     if (g_dirty) draw_ui_screen();
+    update_mixer_meter_strip();
 }
 
 /* Target audio path: fixed-point sample-free DRUM plus monophonic BASS.
