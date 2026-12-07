@@ -90,9 +90,12 @@ static void test_home_mixer_and_encoder_banks(void)
     assert(a.type == HATE_UI_ACT_MIX_TRACK_DELTA);
     assert(a.index == 3u && a.subindex == HATE_UI_MIX_LEVEL && a.value == 3);
 
-    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, 1);
-    assert(a.type == HATE_UI_ACT_MIX_BANK_CHANGED && a.index == HATE_UI_MIX_PAN);
-    assert(ui.mix_bank == HATE_UI_MIX_PAN);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, 3);
+    assert(a.type == HATE_UI_ACT_MIX_BANK_CHANGED && a.index == HATE_UI_MIX_FILTER);
+    assert(ui.mix_bank == HATE_UI_MIX_FILTER);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, -5);
+    assert(a.type == HATE_UI_ACT_MIX_BANK_CHANGED && a.index == HATE_UI_MIX_SEND);
+    assert(ui.mix_bank == HATE_UI_MIX_SEND);
     a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K2, -2);
     assert(a.type == HATE_UI_ACT_MIX_TRACK_DELTA);
     assert(a.index == 1u && a.subindex == HATE_UI_MIX_PAN && a.value == -2);
@@ -126,7 +129,10 @@ static void test_bass_sound_page_controls(void)
     hate_ui_action a = hate_ui_press_button(&ui, HATE_UI_BTN_EDIT);
     assert(a.type == HATE_UI_ACT_VIEW_CHANGED);
     assert(a.index == HATE_UI_SOUND && ui.view == HATE_UI_SOUND);
-    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, 1);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, 2);
+    assert(a.type == HATE_UI_ACT_SOUND_BANK_CHANGED && a.index == 2u);
+    assert(ui.sound_bank == 2u);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, -4);
     assert(a.type == HATE_UI_ACT_SOUND_BANK_CHANGED && a.index == 1u);
     assert(ui.sound_bank == 1u);
     a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K2, 7);
@@ -191,9 +197,12 @@ static void test_drum_sound_voice_editor_controls(void)
            a.subindex == 4u);
     a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_PRESETS, 1);
     assert(a.type == HATE_UI_ACT_PRESET_STEP && a.index == 0u && a.value == 1);
-    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K4, 1);
-    assert(a.type == HATE_UI_ACT_DRUM_SOUND_VOICE_FOCUS && a.index == 0u);
-    assert(ui.focused_drum_voice == 0u);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K4, 3);
+    assert(a.type == HATE_UI_ACT_DRUM_SOUND_VOICE_FOCUS && a.index == 2u);
+    assert(ui.focused_drum_voice == 2u);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K4, -4);
+    assert(a.type == HATE_UI_ACT_DRUM_SOUND_VOICE_FOCUS && a.index == 10u);
+    assert(ui.focused_drum_voice == 10u);
     (void)hate_ui_turn_encoder(&ui, HATE_UI_ENC_ALGORITHM, 1);
     assert(ui.focused_track == 1u && ui.focused_drum_voice == HATE_UI_NO_DRUM_VOICE);
     assert(ui.sound_bank == 0u);
@@ -219,7 +228,7 @@ static void test_sampler_sound_page_controls(void)
     a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K3, -4);
     assert(a.type == HATE_UI_ACT_SOUND_PARAM_DELTA && a.index == 2u &&
            a.subindex == 0u);
-    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, 1);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, 3);
     assert(a.type == HATE_UI_ACT_SOUND_BANK_CHANGED && a.index == 1u);
     a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K1, 4);
     assert(a.type == HATE_UI_ACT_SOUND_PARAM_DELTA && a.index == 0u &&
@@ -229,7 +238,9 @@ static void test_sampler_sound_page_controls(void)
            a.subindex == 1u);
     a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, 1);
     assert(a.type == HATE_UI_ACT_SOUND_BANK_CHANGED && a.index == 0u);
-    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K4, 1);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K4, 3);
+    assert(a.type == HATE_UI_ACT_SAMPLER_SLOT_FOCUS && a.index == 1u);
+    a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K4, -2);
     assert(a.type == HATE_UI_ACT_SAMPLER_SLOT_FOCUS && a.index == 3u);
     a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_PRESETS, 1);
     assert(a.type == HATE_UI_ACT_PRESET_STEP && a.index == 3u);
