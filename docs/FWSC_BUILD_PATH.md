@@ -1,22 +1,19 @@
 # HATE — FM-1 target and .fwsc delivery path
 
-**Status:** the diagnostic FM-1 application builds a genuine .fwsc update package in CI. The latest confirmed branch package includes the LIVE scheduler, twelve fixed-point sample-free DRUM voices, fixed-point ACID/SUB/REESE BASS, a two-voice six-operator DX engine, a four-slot/four-voice PCM sampler, seeded clips for all four and HATE's current one-tap UI routes. DRUM/BASS/DX/SAMPLER factory selectors are connected. External sample import, persistence and the complete four-track mixer remain unfinished. No device has been flashed.
+**Status:** the current diagnostic FM-1 application builds a genuine .fwsc update package in CI. It contains the LIVE scheduler, twelve fixed-point DRUM voices, ACID/SUB/REESE BASS, a two-voice six-operator DX engine, a four-slot/four-voice PCM sampler, seeded clips for all four tracks, HATE's one-tap UI routes, per-track peak meters and sampler attack/release controls. DRUM/BASS/DX/SAMPLER factory selectors are connected. External sample import, project persistence, MIDI capture and the shared FX/send/filter graph remain unfinished. No device has been flashed.
 
 ## Latest confirmed diagnostic package
 
-- Workflow: [HATE FM-1 firmware package]([build run link removed])
+- Target workflow: [HATE FM-1 firmware package](https://github.com/bassedefinition/HATE-fm1/actions/runs/47883152574) — success.
+- Source commit: `7b92a772447cbd53054d2fcfdd1f33cbb06ad119`.
+- Artifact: `HATE-FM1-diagnostic-fwsc` (artifact ID `16087729227`).
+- Packaged `fm1.fwsc`: 352,820 bytes.
+- Linked application image: `app.bin`, 314,080 bytes.
+- SHA-256 of `fm1.fwsc`: `9bc43a9b9b308b76f6951b87569efdff8af838cf3d1e27146dd2b60347b4660e`.
+- Linker map and audit artifact: `HATE-FM1-link-audit` (artifact ID `16088786103`); the DRUM+BASS+DX+SAMPLER map audit passed.
+- Host regression run: [HATE host tests](https://github.com/bassedefinition/HATE-fm1/actions/runs/47883152640) — success, including target DSP tests, UI simulation, sampler envelope tests, mute-marker checks and PC twin.
 
-**Follow-up not yet packaged:** after the verified package, the branch added the ±24-semitone pitch table, cached 55-bucket waveform and trim overlays, four playback modes (SHOT / LOOP / REVERSE / REVERSE_LOOP), reverse interpolation and short-region loop handling, master-bus gain, live per-slot level/pan on ringing voices, sampler load/render exclusion with C11 signal fences, equal-power track pan for BASS and DX, and sampler attack/release envelopes. These changes remain unverified: current Actions jobs fail before runner steps/logs are created, so they are not included in the known-good `.fwsc` below.
-- Commit: `39466b6d`
-- Target job: `fm1-package` — success.
-- Artifact: `HATE-FM1-diagnostic-fwsc.zip` (artifact ID `16039084872`).
-- Linked application image: `app.bin`, 311,328 bytes.
-- SHA-256 of `fm1.fwsc`: `15c0eda4a660b5fce98df3fb02dc0a57c4d36e738e01101f9975923091ac06b4`.
-- Linker map and audit artifact: `HATE-FM1-link-audit` (ID `16040396308`).
-- Provisional product identity passed to the packager: `FM-1_8900001`.
-- Host regression run: [unit tests, DRUM/DX/SAMPLER DSP, target UI simulation including trim/loop and sample-load safety, isolated SAMPLER clip audio and PC twin passed]([build run link removed]).
-
-The expanded DRUM+BASS+DX+SAMPLER linker-map audit passed. It verifies all four target render paths, the shared MIDI pitch table, oscillator/modulation tables, the sampler's 16,384-byte PCM RAM, sine table, engine state and bounded queues in their required RAM sections. This confirms static placement, not runtime stack headroom or ISR deadline margin. This does not establish compatibility with the user's exact board revision or updater. The product identity remains provisional.
+The package is a diagnostic build, not a hardware-validated release. The map audit verifies static section placement and known state/queue sizes; it does not measure runtime stack high-water, worst-case ISR deadline or physical hardware behaviour. The product identity and updater handshake still require verification against the actual unit. See [RESOURCE_BUDGET.md](RESOURCE_BUDGET.md) for the current RAM/flash snapshot and remaining measurements.
 
 ## Correct target silicon
 
@@ -57,9 +54,11 @@ Build entry point: `bash tools/build_fm1.sh`. The script clones the pinned platf
 
 ## Current target application
 
-The target shell initializes the FM-1 screen/control scanner and draws CLIPS, PART MUTE, MIXER, GLOBAL and SOUND. HOME opens MIXER, SAVE opens CLIPS/LAUNCH, SEQ opens PART MUTE, GLO opens GLOBAL and EDIT opens the selected track's SOUND page. ALGORITHM selects the active track; PRESETS is the single sound-selection control. Its four original BASS factory presets are ACID RAW, DEEP SUB, DARK REESE and SQUELCH; its four DX factory presets are FM INIT, GLASS BELL, DARK PAD and BASS FM. Manual BASS/DX edits show CUSTOM until another preset is recalled.
+The target shell initializes the FM-1 screen/control scanner and draws CLIPS, PART MUTE, MIXER, GLOBAL and SOUND. HOME opens MIXER, SAVE opens CLIPS/LAUNCH, SEQ opens PART MUTE, GLO opens GLOBAL and EDIT opens the selected track's SOUND page. ALGORITHM selects the active track; PRESETS is the single sound-selection control. BASS presets are ACID RAW, DEEP SUB, DARK REESE and SQUELCH; DX presets are FM INIT, GLASS BELL, DARK PAD and BASS FM. SAMPLER has four factory banks with per-slot attack/release values. Manual BASS/DX/SAMPLER edits show CUSTOM until another preset is recalled. REC explicitly displays NOT READY until MIDI capture/overdub is implemented.
 
-The internal clock runs at 120 BPM with 24 ticks per 16th note. Seeded DRUM, BASS and DX clips occupy slot 01 and PLAY queues all three at the same quantized boundary. The historical packaged target contains twelve fixed-point sample-free DRUM voices, monophonic ACID/SUB/REESE BASS, a two-voice six-operator DX engine and a four-voice PCM sampler with four 2048-frame RAM slots. The current unverified branch source adds a ±24-semitone table, per-slot level/pan/pitch, normalized start/end trim, SHOT / LOOP / REVERSE / REVERSE_LOOP playback, cached waveform preview with trim overlays, a muted-load/render ownership handshake with C11 signal fences and SOUND / REGION pages. External sample import, metadata/persistence, slicing and external-flash streaming remain unfinished. Whole-track mute and level paths are integrated for the available engines; the complete shared four-track mixer remains unfinished.
+The internal clock runs at 120 BPM with 24 ticks per 16th note. Seeded DRUM, BASS, DX and SAMPLER clips occupy slot 01; PLAY queues all four at the same quantized boundary. The target contains twelve fixed-point DRUM voices, monophonic ACID/SUB/REESE BASS, a two-voice six-operator DX engine and a four-voice PCM sampler with four fixed 2,048-frame RAM slots. SAMPLER exposes a ±24-semitone pitch table, per-slot level/pan/pitch, normalized start/end trim, SHOT / LOOP / REVERSE / REVERSE_LOOP playback, cached waveform preview, load/render ownership handshaking and SOUND / REGION / ENVELOPE pages. Attack and release controls are connected to the sampler's precomputed per-trigger ramps.
+
+Whole-track mute, level and pan are connected across all four engines. The main mixer exposes LEVEL/PAN, live per-track peak meters and mute markers; SEND and per-track FILTER remain hidden until the shared FX/filter graph can apply them consistently. Per-voice DRUM mixing exposes LEVEL/PAN/TONE/DRIVE. External sample import, metadata/project persistence, slicing, external-flash streaming, MIDI capture and the shared FX/send/filter graph remain unfinished.
 
 ## Audio and UI integration contract
 
@@ -74,12 +73,12 @@ The host audio graph remains a separate floating-point reference and is not call
 ## Required delivery gates
 
 1. Keep the platform revision, toolchain release and action revision pinned; retain all MIT and vendor SDK notices.
-2. Preserve the diagnostic .fwsc as a known build artifact; inspect the package structure, image bounds, CRCs, loader resources and broader memory budget.
+2. Preserve the diagnostic .fwsc and inspect package structure, image bounds, CRCs, loader resources and updater handshake.
 3. Extend the automated map audit to stack/RAM headroom and inspect the full ISR call path.
-4. Measure combined DRUM+BASS+DX+SAMPLER 128-frame worst-case time and stack headroom; section placement and the fixed 16 KiB sampler PCM budget are already gated in CI.
-5. Complete shared four-track mixer semantics and the DRUM/SAMPLER SOUND pages.
-6. Implement dedicated sample playback with explicit CPU/RAM/storage budgets and extend PRESETS to DRUM/SAMPLER.
-7. Add MIDI, project/preset persistence and sample storage with power-loss-safe writes outside the audio callback.
+4. Measure combined DRUM+BASS+DX+SAMPLER 128-frame worst-case time and stack headroom; static section placement and the fixed 16 KiB sampler PCM budget are already gated in CI.
+5. Complete shared FX/send/filter routing and validate the four-track mixer semantics; the current LEVEL/PAN/mute paths are already connected.
+6. Implement external sample import, slicing, metadata and external-flash streaming with explicit CPU/RAM/storage budgets.
+7. Add MIDI capture/overdub and project/preset persistence with power-loss-safe writes outside the audio callback.
 8. Verify the five 240 × 240 UI views and provisional physical input map on actual hardware.
 9. Verify hardware revision, flash JEDEC ID, full backup and recovery path before any install.
 10. Only then perform a controlled first install and verify boot, audio, controls, display, MIDI and recovery.
