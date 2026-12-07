@@ -1,0 +1,6 @@
+#ifndef HATE_HOST_FM1_BLOCK_H
+#define HATE_HOST_FM1_BLOCK_H
+#define FM1_BLOCK_FRAMES 128u
+#define FM1_BLOCK_WORDS 256u
+#define FM1_SAMPLE_RATE 44100u
+#endif
