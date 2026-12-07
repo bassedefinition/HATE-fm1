@@ -1,6 +1,6 @@
 # HATE — FM-1 target and .fwsc delivery path
 
-**Status:** the diagnostic FM-1 application builds a genuine .fwsc update package in CI. The latest confirmed branch package includes the LIVE scheduler, twelve fixed-point sample-free DRUM voices, fixed-point ACID/SUB/REESE BASS, a two-voice six-operator DX engine, a four-slot/four-voice PCM sampler, seeded clips for all four and the reference firmware-aligned UI routes. DRUM/BASS/DX/SAMPLER factory selectors are connected. External sample import, persistence and the complete four-track mixer remain unfinished. No device has been flashed.
+**Status:** the diagnostic FM-1 application builds a genuine .fwsc update package in CI. The latest confirmed branch package includes the LIVE scheduler, twelve fixed-point sample-free DRUM voices, fixed-point ACID/SUB/REESE BASS, a two-voice six-operator DX engine, a four-slot/four-voice PCM sampler, seeded clips for all four and HATE's current one-tap UI routes. DRUM/BASS/DX/SAMPLER factory selectors are connected. External sample import, persistence and the complete four-track mixer remain unfinished. No device has been flashed.
 
 ## Latest confirmed diagnostic package
 
