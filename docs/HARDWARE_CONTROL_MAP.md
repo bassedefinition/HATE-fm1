@@ -1,23 +1,23 @@
 # HATE — FM-1 hardware control map
 
-**Status:** raw button, encoder and chromatic note-key IDs are cross-checked against the public FM-1 panel definitions. Physical feel, LED visibility, board revision and four black-key scene assignments still require hands-on verification.
+**Status:** button, encoder and chromatic note-key IDs reflect HATE's current target scanner map. Physical feel, LED visibility, board revision and four black-key scene assignments still require hands-on verification.
 
 ## Verified panel facts
 
 The M-VAVE FM-1 panel exposes:
 
-- **Display:** 240 × 240 pixels in the other firmware 3 graphics interface; the physical module is described as a 1.54-inch TFT.
+- **Display:** 240 × 240 RGB565 UI target; the physical module is described as a 1.54-inch TFT. Orientation, colour order and panel-driver details still require target verification.
 - **14 matrix buttons:** OCT−, OCT+, FX, SEL, ENV, LFO, EDIT, GLO, HOME, SAVE, ARP, SEQ, PLAY and REC.
 - **27 note keys:** F3 through G5. The panel matrix includes 16 white keys and 11 black keys.
 - **Seven rotary encoders:** SELECT, ALGORITHM, K1, K2, K3, K4 and PRESETS.
 - **One MASTER potentiometer:** separate from the seven encoders.
 - **LED feedback:** buttons and note keys are individually addressable; the panel driver supports multiple brightness levels on the key/button LEDs.
 
-The display is not assumed to be a 240 × 240 full-framebuffer device. other firmware 3's public graphics interface describes tile-by-tile rendering into a small buffer and only sending changed tiles. HATE should independently adopt a bounded partial-redraw strategy after the display driver is verified.
+The display is not assumed to be a full-framebuffer device. HATE uses a bounded text-tile buffer and small partial updates; actual panel transfer behaviour and changed-tile efficiency still require physical verification.
 
 ## Raw scanner IDs and key translation
 
-The raw panel IDs have now been cross-checked against the FM-1 panel scan order and the public other firmware 3 hardware definitions. HATE translates these IDs into its own logical input layer; it does not import other firmware code.
+The raw panel IDs below are the values currently encoded in HATE's own logical input layer. They must be confirmed against the exact physical board revision before performance use.
 
 | Raw button bit | Physical control |
 |---:|---|
@@ -56,7 +56,7 @@ The LIVE destinations adopt the physical grammar already refined in reference fi
 | GLO | GLOBAL | Global tempo/clock and system status; not a duplicate mixer |
 | EDIT | SOUND | Opens the selected track's sound editor; BASS, DRUM, DX and SAMPLER target pages are connected |
 | ALGORITHM encoder | Select DRUM / BASS / DX / SAMPLER | One global active-track selector |
-| PRESETS encoder | The sole sound-selection entry point for the active track | Four DRUM kits, four BASS/DX presets and four SAMPLER parameter banks are connected |
+| PRESETS encoder | The sole sound-selection entry point for the active track | Four DRUM kits, four BASS/DX presets and four factory SAMPLER banks are connected |
 | SELECT encoder | Mixer bank in MIXER; parameter bank in SOUND | Keep one predictable context-aware selector |
 
 On the DX SOUND page, white keys 1–6 select the six FM operators; K4 also cycles operator focus. On other pages, the 16 white keys retain their clip/mute/mixer roles.
@@ -68,12 +68,12 @@ This is a prototype mapping, not a claim that the silkscreen labels are ideal. I
 Other core controls remain:
 
 - PLAY: transport start/stop.
-- REC: recording/overdub workflow.
+- REC: reserved; currently displays REC NOT READY. MIDI capture/overdub is not implemented.
 - SAVE: global one-tap entry to CLIPS / LAUNCH. Project persistence remains a separate unfinished workflow; do not make clip launch require menu navigation.
 - MASTER: physical output level.
 - ALGORITHM: active track selection.
-- PRESETS: the single sound-selection entry point for the active track; four DRUM kits, four BASS presets, four DX presets and four SAMPLER parameter banks are connected.
-- SELECT: mixer bank in MIXER; KIT/SOURCE/HIT/AMP/MIX banks in DRUM SOUND; SOUND/REGION banks in SAMPLER; OSCILLATOR/FILTER/ENVELOPE in BASS SOUND.
+- PRESETS: the single sound-selection entry point for the active track; four DRUM kits, four BASS presets, four DX presets and four factory SAMPLER banks are connected.
+- SELECT: LEVEL/PAN bank in MIXER; KIT/SOURCE/HIT/AMP/MIX banks in DRUM SOUND; SOUND/REGION/ENVELOPE banks in SAMPLER; OSCILLATOR/FILTER/ENVELOPE in BASS SOUND.
 - K1–K4: four simultaneous, persistently labelled parameters.
 - OCT− / OCT+: octave shift in note-playing contexts; no hidden role in LIVE essentials.
 
@@ -122,11 +122,8 @@ Before the control map is frozen on a physical FM-1:
 6. Measure encoder detents, acceleration, direction and SELECT response.
 7. Test HOME=MIXER, SAVE=CLIPS, SEQ=PART MUTE, GLO=GLOBAL, EDIT=SOUND and ALGORITHM track selection for discoverability with no screen explanation after initial learning.
 
-## Reference sources
+## Hardware reference
 
-- other firmware 3 FM-1 panel map and button/encoder IDs: https://github.com/isod89/sloop3-fm1/blob/main/hal/fm1/fm1.h
-- other firmware 3 panel scanning and LED interface: https://github.com/isod89/sloop3-fm1/blob/main/hal/fm1/panel.h
-- other firmware 3 display geometry and drawing API: https://github.com/isod89/sloop3-fm1/blob/main/app/gfx.h
 - FM-1 hardware overview: https://j0kerpack.github.io/InfeKt-FM1/downloads/InfeKt-FM1_Quickstart_EN.pdf
 
-HATE remains a clean-room implementation. These references document hardware facts and observable interaction patterns; no other firmware source code is imported by this document.
+HATE maintains its own input layer and application implementation. The hardware reference is used only for physical panel context; the current scanner mapping remains subject to hands-on verification.
