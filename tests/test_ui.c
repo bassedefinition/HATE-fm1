@@ -2,7 +2,7 @@
 #include <assert.h>
 #include <stdio.h>
 
-static void test_love_aligned_one_tap_destinations(void)
+static void test_one_tap_destinations(void)
 {
     hate_ui_state ui;
     hate_ui_init(&ui);
