@@ -12,6 +12,7 @@ static void test_silence_without_queued_events(void)
     for (unsigned i = 0; i < HATE_TARGET_DSP_MAX_FRAMES * 2u; ++i)
         assert(out[i] == 0);
     assert(hate_target_dsp_beat_count() == 0u);
+    assert(hate_target_dsp_peak_level() == 0u);
 }
 
 static void test_deterministic_bounded_kick(void)
@@ -34,6 +35,7 @@ static void test_deterministic_bounded_kick(void)
         if (a[i * 2u] != 0) audible = 1;
     }
     assert(audible);
+    assert(hate_target_dsp_peak_level() > 0u);
 }
 
 static void test_spsc_queue_bounds_and_velocity(void)
