@@ -110,11 +110,11 @@ Proposed rules to prototype:
 9. **One action, one result.** A control should not unexpectedly alter a second parameter. Encoder acceleration must be predictable and tested.
 10. **Playability before feature count.** If an operation is awkward to perform while the sequencer is running, it belongs in a deeper editor or needs a dedicated shortcut.
 
-The other firmware UI design note's “four knobs always live”, immediate feedback, persistent header, clear confirmation and consistent part colours are useful reference principles. HATE should test these on its own hardware grammar rather than copy the exact screen map.
+The principles of keeping four knobs continuously meaningful, providing immediate feedback, maintaining a persistent header, confirming destructive actions and using consistent part colours are useful instrument-design patterns. HATE should test them against its own hardware grammar rather than copy an existing screen map.
 
 ## Screen composition proposal
 
-The FM-1 uses a 240 × 240 pixel TFT (1.54-inch module). This resolution is confirmed by the public other firmware 3 graphics interface; verify orientation and driver details against the exact board revision. The screen leaves little room for decoration and should prioritize hierarchy over ornament.
+The FM-1 uses a 240 × 240 pixel TFT (1.54-inch module) according to the hardware overview. Verify orientation and driver details against the exact board revision. The screen leaves little room for decoration and should prioritize hierarchy over ornament.
 
 Prototype layout:
 - **Header (about 20 px):** active track, page, pattern/queued pattern, tempo and transport.
@@ -203,9 +203,9 @@ The FM-1 panel reference exposes 14 matrix buttons, 27 note keys, seven rotary e
 - What can be performed without looking at the screen.
 
 Reference behaviours to compare:
-- other firmware 3 / reference firmware: tap-to-page and hold-to-layer gestures, 16-key step/performance layers, piano roll and drum grid.
-- other firmware: fixed navigation grammar, persistent four-knob strip, immediate value feedback and destructive-action confirmation.
-- other firmware: sound design depth, engine-specific parameters, modulation and editor workflows.
+- FM-1 instrument workflows: tap-to-page and hold-to-layer gestures, 16-key step/performance layers, piano-roll editing and drum grids.
+- Mature instrument UI patterns: fixed navigation grammar, persistent four-knob strips, immediate value feedback and destructive-action confirmation.
+- Synthesizer workstation patterns: sound-design depth, engine-specific parameters, modulation and editor workflows.
 
 Do not adopt a gesture until it has a clear purpose and can be discovered. Hidden long-press functions need an on-screen hint or manual reference.
 
@@ -255,9 +255,6 @@ These are deliberately not silently decided:
 - Final DRUM voice/part list and its representation in the PART MUTE matrix.
 - How much sample editing belongs on the FM-1 versus a web/desktop editor.
 
-## Reference links
+## Hardware reference
 
-- other firmware 3 UI and controls: https://github.com/isod89/sloop3-fm1
-- reference firmware manual and control map: https://github.com/project-maintainer/reference firmware-fm1-sloop-fork
-- other firmware UI rules and design: https://github.com/charlesvestal/fm1-x0x/tree/main/docs/plans
-- other firmware engine and modulation overview: https://github.com/isod89/clipper-fm1
+- FM-1 hardware overview: https://j0kerpack.github.io/InfeKt-FM1/downloads/InfeKt-FM1_Quickstart_EN.pdf
