@@ -57,6 +57,7 @@ static uint16_t cutoff_q15, resonance_q15, drive_q15, level_q15;
 static uint16_t pan_left_q15, pan_right_q15;
 static uint16_t env_decay, accent_q15, sub_mix_q15;
 static volatile uint8_t bass_muted;
+static volatile uint8_t bass_peak_level;
 
 static uint32_t clamp_increment(uint32_t value)
 {
@@ -115,6 +116,7 @@ void hate_target_bass_init(void)
     event_head = event_tail = 0u;
     bass_param_head = bass_param_tail = 0u;
     bass_muted = 0u;
+    bass_peak_level = 0u;
     params.mode = HATE_TARGET_BASS_ACID;
     params.wave = HATE_TARGET_BASS_SAW;
     params.tune = 64u;
@@ -318,6 +320,7 @@ static void apply_queues(uint8_t running)
 FM1_AUDIO_CODE int hate_target_bass_render(int32_t *stereo_q23,
                                             unsigned frames, uint8_t running)
 {
+    uint32_t block_peak = 0u;
     if (!stereo_q23 || frames > HATE_TARGET_BASS_MAX_FRAMES) return -1;
     apply_queues(running);
 
@@ -390,7 +393,11 @@ FM1_AUDIO_CODE int hate_target_bass_render(int32_t *stereo_q23,
         {
             int32_t left_sample = (sample * (int32_t)pan_left_q15) >> 15;
             int32_t right_sample = (sample * (int32_t)pan_right_q15) >> 15;
+            uint32_t left_peak = (uint32_t)(left_sample < 0 ? -left_sample : left_sample) << 8;
+            uint32_t right_peak = (uint32_t)(right_sample < 0 ? -right_sample : right_sample) << 8;
             int32_t left = stereo_q23[frame * 2u] + left_sample * 256;
+            if (left_peak > block_peak) block_peak = left_peak;
+            if (right_peak > block_peak) block_peak = right_peak;
             int32_t right = stereo_q23[frame * 2u + 1u] + right_sample * 256;
             if (left > 8388607) left = 8388607;
             if (left < -8388608) left = -8388608;
@@ -400,7 +407,17 @@ FM1_AUDIO_CODE int hate_target_bass_render(int32_t *stereo_q23,
             stereo_q23[frame * 2u + 1u] = right;
         }
     }
+    {
+        uint8_t level = (uint8_t)(block_peak >> 16);
+        if (level > bass_peak_level) bass_peak_level = level;
+        else if (bass_peak_level) bass_peak_level--;
+    }
     return 0;
+}
+
+uint8_t hate_target_bass_peak_level(void)
+{
+    return bass_peak_level;
 }
 
 uint8_t hate_target_bass_is_active(void)
