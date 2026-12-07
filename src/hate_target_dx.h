@@ -19,6 +19,7 @@ int hate_target_dx_post_note_on(uint8_t note, uint8_t velocity, uint8_t accent);
 int hate_target_dx_post_note_off(uint8_t note);
 int hate_target_dx_post_params(const hate_target_dx_params *params);
 void hate_target_dx_set_muted(uint8_t muted);
+uint8_t hate_target_dx_peak_level(void);
 int hate_target_dx_render(int32_t *stereo_q23, unsigned frames, uint8_t running);
 uint8_t hate_target_dx_active_voices(void);
 
