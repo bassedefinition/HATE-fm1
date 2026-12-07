@@ -4,14 +4,14 @@
 
 ## Latest confirmed diagnostic package
 
-- Target workflow: [HATE FM-1 firmware package](https://github.com/bassedefinition/HATE-fm1/actions/runs/47893241081) — success.
-- Source commit: `4f6205b46d09855f6344ee9d92875769b1b50f52`.
-- Artifact: `HATE-FM1-diagnostic-fwsc` (artifact ID `16093546205`).
+- Target workflow: [HATE FM-1 firmware package](https://github.com/bassedefinition/HATE-fm1/actions/runs/47893970946) — success.
+- Source commit: `8e3ea70576ac4264288d5fe737c1dac37033dddd`.
+- Artifact: `HATE-FM1-diagnostic-fwsc` (artifact ID `16093028484`).
 - Packaged `fm1.fwsc`: 356,916 bytes.
 - Linked application image: `app.bin`, 315,360 bytes.
 - SHA-256 of `fm1.fwsc`: `f7642a31b528e1ef594244dc0b9c4b1f7d6149f25a117d1fc3fcf0dd80188b82`.
-- Linker map and audit artifact: `HATE-FM1-link-audit` (artifact ID `16092562236`); the DRUM+BASS+DX+SAMPLER map audit passed, including clock, audio-health and final limiter state.
-- Host regression run: [HATE host tests](https://github.com/bassedefinition/HATE-fm1/actions/runs/47893240940) — success, including simultaneous 12-voice DRUM + BASS + two-voice DX + four-voice SAMPLER stress, four-engine output bounds, no Q23 rail hits, target DSP tests, UI simulation, sampler envelopes, mute markers, tempo/swing controls, clock-accumulator tests, live audio-health redraw/warning states, unavailable-clock WAIT state and PC twin.
+- Linker map and audit artifact: `HATE-FM1-link-audit` (artifact ID `16092812276`); the DRUM+BASS+DX+SAMPLER map audit passed, including clock, audio-health and final limiter state.
+- Host regression run: [HATE host tests](https://github.com/bassedefinition/HATE-fm1/actions/runs/47893970794) — success, including simultaneous 12-voice DRUM + BASS + two-voice DX + four-voice SAMPLER stress, four-engine output bounds, no Q23 rail hits, target DSP tests, UI simulation, sampler envelopes, mute markers, tempo/swing controls, clock-accumulator tests, live audio-health redraw/warning states, unavailable-clock WAIT state and PC twin.
 - The maximum-voice host-twin stress (12 DRUM voices + BASS + both DX voices + four SAMPLER voices) reached a measured peak of 7,583,042 / 8,388,608 (90.4% Q23 full scale) with zero exact Q23 rail hits. This is a host-twin signal-path regression measurement, not a physical-device CPU deadline or audio-quality result.
 
 The package is a diagnostic build, not a hardware-validated release. The target audio path now accumulates all four tracks in a wider signed buffer and applies one shared shift-only Q23 soft limiter at the app boundary; it avoids a per-sample 64-bit divide in the audio interrupt. The map audit verifies static section placement and known state/queue sizes. The GLOBAL page exposes the platform's peak audio-ISR duration as a percentage of the block budget, plus overrun and short-interval counters; the host screenshot uses synthetic values. It remains at WAIT until both audio blocks and a non-zero device-clock budget are available. No physical-unit readings have yet been collected. Runtime stack high-water and worst-case combined-engine deadline still require measurement. The product identity and updater handshake also require verification against the actual unit. See [RESOURCE_BUDGET.md](RESOURCE_BUDGET.md) for the current RAM/flash snapshot and remaining measurements.
