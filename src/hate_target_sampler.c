@@ -523,12 +523,15 @@ FM1_AUDIO_CODE int hate_target_sampler_render(int32_t *stereo_q23,
 {
     uint32_t block_peak = 0u;
     if (!stereo_q23 || frames > HATE_TARGET_SAMPLER_BLOCK_FRAMES) return -1;
-    sampler_peak_level = 0u;
     sampler_memory_barrier();
-    if (sampler_loading) return 0;
+    if (sampler_loading) {
+        sampler_peak_level = 0u;
+        return 0;
+    }
     sampler_render_active = 1u;
     sampler_memory_barrier();
     if (sampler_loading) {
+        sampler_peak_level = 0u;
         sampler_memory_barrier();
         sampler_render_active = 0u;
         return 0;
@@ -537,6 +540,7 @@ FM1_AUDIO_CODE int hate_target_sampler_render(int32_t *stereo_q23,
     /* Whole-track mute and STOP discard queued hits and terminate one-shots;
        no residual sample tail is allowed to leak into the next transport state. */
     if (sampler_muted || !running) {
+        sampler_peak_level = 0u;
         sampler_trigger_tail = sampler_trigger_head;
         for (uint8_t voice = 0; voice < HATE_TARGET_SAMPLER_VOICES; ++voice)
             sampler_voices[voice].active = 0u;
