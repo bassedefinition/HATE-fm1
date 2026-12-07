@@ -1,6 +1,16 @@
 #include "hate_live.h"
 #include <string.h>
 
+uint64_t hate_clock_advance_ticks(uint32_t elapsed_ms, uint16_t bpm,
+                                  uint32_t *remainder)
+{
+    uint64_t scaled;
+    if (!remainder || bpm < 40u || bpm > 240u) return 0u;
+    scaled = (uint64_t)elapsed_ms * (uint64_t)bpm * 96u + *remainder;
+    *remainder = (uint32_t)(scaled % 60000u);
+    return scaled / 60000u;
+}
+
 int hate_live_init(hate_live *live, uint64_t quantize_ticks,
                    uint32_t ticks_per_step)
 {
