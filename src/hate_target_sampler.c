@@ -93,6 +93,7 @@ static uint8_t sampler_slot_mode[HATE_TARGET_SAMPLER_SLOTS];
 static uint8_t sampler_slot_attack[HATE_TARGET_SAMPLER_SLOTS];
 static uint8_t sampler_slot_release[HATE_TARGET_SAMPLER_SLOTS];
 static volatile uint8_t sampler_muted;
+static volatile uint8_t sampler_peak_level;
 static volatile uint8_t sampler_render_active;
 static volatile uint8_t sampler_loading;
 static uint8_t sampler_next_voice;
@@ -201,6 +202,7 @@ void hate_target_sampler_init(void)
     sampler_trigger_head = sampler_trigger_tail = 0u;
     sampler_param_head = sampler_param_tail = 0u;
     sampler_muted = 0u;
+    sampler_peak_level = 0u;
     sampler_render_active = 0u;
     sampler_loading = 0u;
     sampler_next_voice = 0u;
@@ -519,7 +521,9 @@ FM1_AUDIO_CODE int hate_target_sampler_render(int32_t *stereo_q23,
                                                unsigned frames,
                                                uint8_t running)
 {
+    uint32_t block_peak = 0u;
     if (!stereo_q23 || frames > HATE_TARGET_SAMPLER_BLOCK_FRAMES) return -1;
+    sampler_peak_level = 0u;
     sampler_memory_barrier();
     if (sampler_loading) return 0;
     sampler_render_active = 1u;
@@ -560,6 +564,14 @@ FM1_AUDIO_CODE int hate_target_sampler_render(int32_t *stereo_q23,
             left += (sample * sampler_slot_pan_l_q15[slot]) >> 15;
             right += (sample * sampler_slot_pan_r_q15[slot]) >> 15;
         }
+        {
+            uint32_t left_peak = (uint32_t)(left < 0 ? -(int64_t)left : left) << 8;
+            uint32_t right_peak = (uint32_t)(right < 0 ? -(int64_t)right : right) << 8;
+            if (left_peak > 8388607u) left_peak = 8388607u;
+            if (right_peak > 8388607u) right_peak = 8388607u;
+            if (left_peak > block_peak) block_peak = left_peak;
+            if (right_peak > block_peak) block_peak = right_peak;
+        }
         left = (left * 256) + stereo_q23[frame * 2u];
         right = (right * 256) + stereo_q23[frame * 2u + 1u];
         if (left > 8388607) left = 8388607;
@@ -569,7 +581,17 @@ FM1_AUDIO_CODE int hate_target_sampler_render(int32_t *stereo_q23,
         stereo_q23[frame * 2u] = left;
         stereo_q23[frame * 2u + 1u] = right;
     }
+    {
+        uint8_t level = (uint8_t)(block_peak >> 16);
+        if (level > sampler_peak_level) sampler_peak_level = level;
+        else if (sampler_peak_level) sampler_peak_level--;
+    }
     sampler_memory_barrier();
     sampler_render_active = 0u;
     return 0;
+}
+
+uint8_t hate_target_sampler_peak_level(void)
+{
+    return sampler_peak_level;
 }
