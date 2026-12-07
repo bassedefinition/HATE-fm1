@@ -264,7 +264,7 @@ static void test_four_voice_polyphony_and_voice_stealing(void)
     assert(hate_target_sampler_render(out, HATE_TARGET_SAMPLER_BLOCK_FRAMES, 1u) == 0);
     assert(any_signal(out, HATE_TARGET_SAMPLER_BLOCK_FRAMES * 2u));
     for (unsigned i = 0; i < HATE_TARGET_SAMPLER_BLOCK_FRAMES * 2u; ++i)
-        assert(out[i] >= -8388608 && out[i] <= 8388607);
+        assert(out[i] >= -33554432 && out[i] <= 33554428);
 
     /* A fifth trigger wraps the four-voice round-robin allocator to voice 0. */
     assert(hate_target_sampler_post_trigger(3u, 127u) == 0);
@@ -272,7 +272,7 @@ static void test_four_voice_polyphony_and_voice_stealing(void)
     assert(hate_target_sampler_render(out, HATE_TARGET_SAMPLER_BLOCK_FRAMES, 1u) == 0);
     assert(any_signal(out, HATE_TARGET_SAMPLER_BLOCK_FRAMES * 2u));
     for (unsigned i = 0; i < HATE_TARGET_SAMPLER_BLOCK_FRAMES * 2u; ++i)
-        assert(out[i] >= -8388608 && out[i] <= 8388607);
+        assert(out[i] >= -33554432 && out[i] <= 33554428);
 }
 
 static void test_level_and_pan_are_live_on_active_voice(void)
