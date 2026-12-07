@@ -37,6 +37,7 @@ static void test_all_three_modes_render(void)
         assert(hate_target_bass_post_note_on(45u,110u,0u,1u)==0);
         assert(hate_target_bass_render(out,HATE_TARGET_BASS_MAX_FRAMES,1u)==0);
         assert(any_signal(out,HATE_TARGET_BASS_MAX_FRAMES*2u));
+        assert(hate_target_bass_peak_level() > 0u);
         for(unsigned i=0;i<HATE_TARGET_BASS_MAX_FRAMES*2u;i++)
             assert(out[i]>=-8388608 && out[i]<=8388607);
         assert(hate_target_bass_is_active());
