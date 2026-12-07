@@ -7,7 +7,7 @@
 
 | Artifact | Size |
 |---|---:|
-| Raw target application image (`app.bin`) | 314,144 bytes |
+| Raw target application image (`app.bin`) | 314,080 bytes |
 | Packaged diagnostic firmware (`fm1.fwsc`) | 352,820 bytes |
 
 The `.fwsc` is produced by the FM-1 target toolchain and package builder. It has not been validated by installing and running it on a physical FM-1.
