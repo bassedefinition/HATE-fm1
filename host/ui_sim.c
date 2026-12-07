@@ -468,7 +468,7 @@ int main(void)
         for (unsigned y = 168u; y < 200u; ++y)
             for (unsigned x = 8u; x < 232u; ++x)
                 before[index++] = pixel(x, y);
-        sim_peak_ticks = 80u;
+        sim_peak_ticks = 144u;
         sim_overruns = 3u;
         sim_short_intervals = 5u;
         for (unsigned tick = 0; tick < 30u; ++tick) groove_screen_control();
