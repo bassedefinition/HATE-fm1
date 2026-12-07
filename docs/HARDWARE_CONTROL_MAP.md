@@ -53,7 +53,7 @@ The LIVE destinations use a concise one-tap physical grammar adapted to HATE's f
 | HOME | MIXER | The four-track mixer is the instrument's immediate home |
 | SAVE | CLIPS / LAUNCH | One short tap opens the clip launcher from anywhere |
 | SEQ | PART MUTE | One tap opens the four-track + twelve-voice mute matrix |
-| GLO | GLOBAL | Global tempo/swing, internal clock and system status |
+| GLO | GLOBAL | Global tempo/swing, internal clock and live audio-health diagnostics |
 | EDIT | SOUND | Opens the selected track's sound editor; BASS, DRUM, DX and SAMPLER target pages are connected |
 | ALGORITHM encoder | Select DRUM / BASS / DX / SAMPLER | One global active-track selector |
 | PRESETS encoder | The sole sound-selection entry point for the active track | Four DRUM kits, four BASS/DX presets and four factory SAMPLER banks are connected |
