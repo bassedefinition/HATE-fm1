@@ -80,7 +80,7 @@ static int ui(void)
     if (a.type != HATE_UI_ACT_MIX_DRUM_FOCUS || a.index != 2u) return 1;
     a = hate_ui_turn_encoder(&s, HATE_UI_ENC_K4, -1);
     if (a.type != HATE_UI_ACT_MIX_DRUM_DELTA || a.index != 2u ||
-        a.subindex != HATE_UI_VOICE_TONE || a.value != -1) return 1;
+        a.subindex != HATE_UI_VOICE_DRIVE || a.value != -1) return 1;
     if (hate_ui_press_button(&s, HATE_UI_BTN_GLO).type != HATE_UI_ACT_VIEW_CHANGED ||
         s.view != HATE_UI_GLOBAL) return 1;
     a = hate_ui_turn_encoder(&s, HATE_UI_ENC_ALGORITHM, 1);
