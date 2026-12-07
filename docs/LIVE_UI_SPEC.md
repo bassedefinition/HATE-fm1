@@ -43,7 +43,7 @@ One 4 × 4 matrix:
 
 ### GLOBAL — GLO short tap
 
-The GLOBAL page exposes K1 tempo (40–240 BPM), K2 global swing amount (0–100), the physical MASTER-pot value and live audio-health diagnostics. AUDIO PEAK is the platform's peak audio-ISR execution time divided by the 128-frame block budget; below 80% is neutral, 80–99% amber and 100% or higher red. OVR and SHORT are cumulative overrun and short-interval counters, refreshed every 250 ms; overruns are red and short intervals amber. This is not a measurement of total system CPU load. The internal clock runs at 96 ticks per quarter note; tempo conversion stays in the control task. External clock, MIDI configuration and project persistence are not yet implemented.
+The GLOBAL page exposes K1 tempo (40–240 BPM), K2 global swing amount (0–100), the fixed 44.1 kHz hardware rate and live audio-health diagnostics; the physical MASTER-pot value remains visible in the persistent header. AUDIO PEAK is the platform's peak audio-ISR execution time divided by the 128-frame block budget; below 80% is neutral, 80–99% amber and 100% or higher red. OVR and SHORT are cumulative overrun and short-interval counters, refreshed every 250 ms; overruns are red and short intervals amber. This is not a measurement of total system CPU load. The internal clock runs at 96 ticks per quarter note; tempo conversion stays in the control task. External clock, MIDI configuration and project persistence are not yet implemented.
 
 ### MIXER — HOME short tap
 
