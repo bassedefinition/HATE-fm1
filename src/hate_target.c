@@ -1072,6 +1072,7 @@ static void update_audio_stats(void)
     struct fm1_audio_stats stats;
     uint32_t clock, block_ticks;
     uint16_t peak_percent;
+    uint8_t stats_valid;
 
     if (g_audio_stats_last_ms != 0u &&
         (uint32_t)(now - g_audio_stats_last_ms) < 250u)
@@ -1081,17 +1082,18 @@ static void update_audio_stats(void)
     fm1_audio_stats_read(&stats);
     clock = fm1_device_clock();
     block_ticks = (uint32_t)((uint64_t)clock * FM1_BLOCK_FRAMES / HATE_AUDIO_HARDWARE_RATE);
+    stats_valid = (uint8_t)(stats.blocks != 0u && block_ticks != 0u);
     peak_percent = 0u;
-    if (block_ticks != 0u) {
+    if (stats_valid) {
         uint64_t percent = (uint64_t)stats.peak_ticks * 100u / block_ticks;
         peak_percent = (uint16_t)(percent > 999u ? 999u : percent);
     }
 
-    if (g_audio_stats_valid != (uint8_t)(stats.blocks != 0u) ||
+    if (g_audio_stats_valid != stats_valid ||
         g_audio_peak_percent != peak_percent ||
         g_audio_overruns != stats.overruns ||
         g_audio_short_intervals != stats.short_intervals) {
-        g_audio_stats_valid = (uint8_t)(stats.blocks != 0u);
+        g_audio_stats_valid = stats_valid;
         g_audio_peak_percent = peak_percent;
         g_audio_overruns = stats.overruns;
         g_audio_short_intervals = stats.short_intervals;
