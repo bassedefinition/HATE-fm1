@@ -5,8 +5,8 @@ typedef struct {
     hate_ui_view view;
 } hate_ui_route;
 
-/* One authoritative top-level route table, adapted from reference firmware's GRPS grammar.
-   Each page has one obvious entry point; SAVE is the global launch doorway. */
+/* One authoritative top-level route table. Each page has one obvious entry
+   point; SAVE is the global launch doorway. */
 static const hate_ui_route HATE_UI_GROUPS[] = {
     {HATE_UI_BTN_HOME, HATE_UI_MIXER},
     {HATE_UI_BTN_GLO,  HATE_UI_GLOBAL},
