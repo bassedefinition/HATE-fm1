@@ -92,8 +92,6 @@ static uint8_t sampler_slot_end[HATE_TARGET_SAMPLER_SLOTS];
 static uint8_t sampler_slot_mode[HATE_TARGET_SAMPLER_SLOTS];
 static uint8_t sampler_slot_attack[HATE_TARGET_SAMPLER_SLOTS];
 static uint8_t sampler_slot_release[HATE_TARGET_SAMPLER_SLOTS];
-static uint8_t sampler_slot_attack[HATE_TARGET_SAMPLER_SLOTS];
-static uint8_t sampler_slot_release[HATE_TARGET_SAMPLER_SLOTS];
 static volatile uint8_t sampler_muted;
 static volatile uint8_t sampler_render_active;
 static volatile uint8_t sampler_loading;
@@ -343,8 +341,6 @@ static inline __attribute__((always_inline)) void apply_queues(void)
             uint8_t mode = sampler_param_mode[tail];
             uint8_t attack = sampler_param_attack[tail];
             uint8_t release = sampler_param_release[tail];
-            uint8_t attack = sampler_param_attack[tail];
-            uint8_t release = sampler_param_release[tail];
             sampler_slot_gain_q15[slot] = (uint16_t)(((uint32_t)level * 32767u) / 127u);
             pan_coefficients(pan, &sampler_slot_pan_l_q15[slot], &sampler_slot_pan_r_q15[slot]);
             if (pitch <= 64u) {
@@ -365,8 +361,6 @@ static inline __attribute__((always_inline)) void apply_queues(void)
             sampler_slot_start[slot] = start;
             sampler_slot_end[slot] = end;
             sampler_slot_mode[slot] = mode;
-            sampler_slot_attack[slot] = attack;
-            sampler_slot_release[slot] = release;
             sampler_slot_attack[slot] = attack;
             sampler_slot_release[slot] = release;
         }
