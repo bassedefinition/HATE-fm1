@@ -40,6 +40,7 @@ The remainder is **not** a measurement of free runtime RAM. Stack high-water, al
 | Peak-meter state | four byte-sized engine peak holds; 8 bytes of UI cache/clock |
 | Global clock state | 3 bytes — 16-bit BPM and 8-bit swing |
 | Clock runtime state | 16 bytes — 32-bit millisecond stamp, 32-bit fractional remainder and 64-bit target tick |
+| Audio-health UI state | 15 bytes — peak block percentage, overrun/short counters, sample timestamp and validity flag |
 | SAMPLER UI parameters / cache | 32 / 32 bytes — eight byte-sized parameters per slot, including ATTACK and RELEASE |
 
 The sampler's four PCM slots are a deliberate fixed RAM budget. Sample import, persistence and larger sample storage are not yet part of the complete product workflow.
@@ -58,7 +59,7 @@ All four target render functions and the app render hook are present in the map 
 
 ## Required next measurements
 
-- Worst-case cycles per 128-frame stereo block, with all four engines active
+- Capture AUDIO PEAK, OVR and SHORT from GLOBAL on a running FM-1, then measure worst-case cycles per 128-frame stereo block with all four engines active
 - Stack high-water under maximum DRUM polyphony, two DX voices, four sampler voices and simultaneous control traffic
 - Queue overflow behaviour under sustained MIDI/UI load
 - Sustained thermal/clock behaviour and audio stability on the physical FM-1
