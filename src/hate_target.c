@@ -1656,7 +1656,7 @@ static void draw_global(void)
     /* MASTER is already visible in the persistent header; use this slot for
        the fixed hardware rate instead of repeating the same control value. */
     draw_text(145u, 154u, "RATE", 1u, C_CYAN, C_BG);
-    draw_text(183u, 154u, "44.1K", 1u, C_WHITE, C_BG);
+    draw_text(195u, 154u, "44K", 1u, C_WHITE, C_BG);
 
     draw_text(9u, 174u, "AUDIO PEAK", 1u, C_CYAN, C_BG);
     if (g_audio_stats_valid) {
