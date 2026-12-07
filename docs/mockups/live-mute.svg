@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<rect width="240" height="240" fill="#080b10"/><g font-family="monospace">
+<text x="9" y="15" fill="#edf2f4" font-size="9" font-weight="bold">HATE</text><text x="54" y="15" fill="#7e8995" font-size="8">LIVE / PART MUTE</text><text x="231" y="15" fill="#edf2f4" font-size="9" text-anchor="end">128 BPM</text>
+<rect x="8" y="22" width="224" height="1" fill="#27313b"/>
+<text x="9" y="35" fill="#7e8995" font-size="7">MAIN PARTS</text>
+<g stroke-width="1">
+<rect x="8" y="41" width="53" height="34" rx="2" fill="#13243a" stroke="#438cff"/><rect x="65" y="41" width="53" height="34" rx="2" fill="#10251e" stroke="#32d18a"/><rect x="122" y="41" width="53" height="34" rx="2" fill="#292516" stroke="#f3c64e"/><rect x="179" y="41" width="53" height="34" rx="2" fill="#2a1c15" stroke="#ff914d"/>
+</g>
+<g font-size="8" font-weight="bold" text-anchor="middle"><text x="34" y="55" fill="#438cff">DRUM</text><text x="91" y="55" fill="#32d18a">BASS</text><text x="148" y="55" fill="#f3c64e">DX</text><text x="205" y="55" fill="#ff914d">SAMP</text></g>
+<g font-family="monospace" font-size="7" text-anchor="middle"><text x="34" y="67" fill="#edf2f4">ON</text><text x="91" y="67" fill="#edf2f4">ON</text><text x="148" y="67" fill="#edf2f4">MUTE</text><text x="205" y="67" fill="#edf2f4">ON</text></g>
+<text x="9" y="91" fill="#7e8995" font-size="7">DRUM VOICES · INDIVIDUAL MUTES</text>
+<g stroke-width="1" font-family="monospace" font-size="8" text-anchor="middle">
+<rect x="8" y="98" width="53" height="35" rx="2" fill="#111820" stroke="#438cff"/><rect x="65" y="98" width="53" height="35" rx="2" fill="#111820" stroke="#438cff"/><rect x="122" y="98" width="53" height="35" rx="2" fill="#111820" stroke="#438cff"/><rect x="179" y="98" width="53" height="35" rx="2" fill="#111820" stroke="#438cff"/>
+<rect x="8" y="137" width="53" height="35" rx="2" fill="#111820" stroke="#438cff"/><rect x="65" y="137" width="53" height="35" rx="2" fill="#111820" stroke="#438cff"/><rect x="122" y="137" width="53" height="35" rx="2" fill="#111820" stroke="#438cff"/><rect x="179" y="137" width="53" height="35" rx="2" fill="#111820" stroke="#438cff"/>
+<rect x="8" y="176" width="53" height="35" rx="2" fill="#111820" stroke="#438cff"/><rect x="65" y="176" width="53" height="35" rx="2" fill="#111820" stroke="#438cff"/><rect x="122" y="176" width="53" height="35" rx="2" fill="#111820" stroke="#438cff"/><rect x="179" y="176" width="53" height="35" rx="2" fill="#111820" stroke="#438cff"/>
+<g fill="#edf2f4"><text x="34" y="119">D01</text><text x="91" y="119">D02</text><text x="148" y="119">D03</text><text x="205" y="119">D04</text><text x="34" y="158">D05</text><text x="91" y="158">D06</text><text x="148" y="158">D07</text><text x="205" y="158">D08</text><text x="34" y="197">D09</text><text x="91" y="197">D10</text><text x="148" y="197">D11</text><text x="205" y="197">D12</text></g>
+</g>
+<rect x="8" y="216" width="224" height="1" fill="#27313b"/><text x="9" y="230" fill="#edf2f4" font-size="8">SEQ  PART MUTE</text><text x="231" y="230" fill="#7e8995" font-size="7" text-anchor="end">KEY = TOGGLE</text>
+</g></svg>

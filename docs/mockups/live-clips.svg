@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<rect width="240" height="240" fill="#080b10"/>
+<g font-family="monospace">
+<text x="9" y="15" fill="#edf2f4" font-size="9" font-weight="bold">HATE</text><text x="54" y="15" fill="#7e8995" font-size="8">LIVE / CLIPS</text><text x="231" y="15" fill="#edf2f4" font-size="9" text-anchor="end">128 BPM</text>
+<rect x="8" y="22" width="224" height="1" fill="#27313b"/>
+<text x="43" y="36" fill="#737e8b" font-size="7">SLOT 1</text><text x="91" y="36" fill="#737e8b" font-size="7">SLOT 2</text><text x="139" y="36" fill="#737e8b" font-size="7">SLOT 3</text><text x="187" y="36" fill="#737e8b" font-size="7">SLOT 4</text>
+<g font-size="8" font-weight="bold">
+<text x="9" y="61" fill="#438cff">DRUM</text><text x="9" y="99" fill="#32d18a">BASS</text><text x="9" y="137" fill="#f3c64e">DX</text><text x="9" y="175" fill="#ff914d">SAMP</text></g>
+<g stroke-width="1">
+<rect x="41" y="43" width="43" height="31" rx="2" fill="#13243a" stroke="#438cff"/><rect x="89" y="43" width="43" height="31" rx="2" fill="#111820" stroke="#303b47"/><rect x="137" y="43" width="43" height="31" rx="2" fill="#111820" stroke="#303b47"/><rect x="185" y="43" width="43" height="31" rx="2" fill="#111820" stroke="#303b47"/>
+<rect x="41" y="81" width="43" height="31" rx="2" fill="#10251e" stroke="#32d18a" stroke-width="2"/><rect x="89" y="81" width="43" height="31" rx="2" fill="#111820" stroke="#303b47"/><rect x="137" y="81" width="43" height="31" rx="2" fill="#111820" stroke="#303b47"/><rect x="185" y="81" width="43" height="31" rx="2" fill="#111820" stroke="#303b47"/>
+<rect x="41" y="119" width="43" height="31" rx="2" fill="#111820" stroke="#303b47"/><rect x="89" y="119" width="43" height="31" rx="2" fill="#111820" stroke="#303b47"/><rect x="137" y="119" width="43" height="31" rx="2" fill="#111820" stroke="#303b47"/><rect x="185" y="119" width="43" height="31" rx="2" fill="#111820" stroke="#303b47"/>
+<rect x="41" y="157" width="43" height="31" rx="2" fill="#111820" stroke="#303b47"/><rect x="89" y="157" width="43" height="31" rx="2" fill="#111820" stroke="#303b47"/><rect x="137" y="157" width="43" height="31" rx="2" fill="#111820" stroke="#303b47"/><rect x="185" y="157" width="43" height="31" rx="2" fill="#111820" stroke="#303b47"/>
+</g>
+<g fill="#edf2f4" font-size="7"><text x="46" y="62">PLAY</text><text x="46" y="100">QUEUED</text><text x="46" y="176">EMPTY</text></g>
+<g fill="#32d18a"><rect x="45" y="66" width="4" height="4"/><rect x="50" y="66" width="4" height="4"/><rect x="55" y="66" width="4" height="4"/></g>
+<g fill="#f3c64e"><rect x="77" y="84" width="3" height="3"/><rect x="77" y="89" width="3" height="3"/><rect x="77" y="94" width="3" height="3"/></g>
+<rect x="8" y="198" width="224" height="1" fill="#27313b"/>
+<text x="9" y="212" fill="#7e8995" font-size="7">16 WHITE KEYS = CLIPS</text><text x="231" y="212" fill="#f3c64e" font-size="7" text-anchor="end">SCENE KEYS</text>
+<text x="9" y="229" fill="#edf2f4" font-size="8">HOME  CLIPS</text><text x="231" y="229" fill="#7e8995" font-size="7" text-anchor="end">Q: BAR</text>
+</g></svg>

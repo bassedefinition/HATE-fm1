@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<rect width="240" height="240" fill="#080b10"/><g font-family="monospace">
+<text x="9" y="15" fill="#edf2f4" font-size="9" font-weight="bold">HATE</text><text x="54" y="15" fill="#7e8995" font-size="8">LIVE / MIXER</text><text x="231" y="15" fill="#edf2f4" font-size="9" text-anchor="end">MST -3.0</text>
+<rect x="8" y="22" width="224" height="1" fill="#27313b"/><text x="9" y="35" fill="#7e8995" font-size="7">LEVEL BANK · K1–K4 = TRACK LEVEL</text>
+<g stroke-width="1">
+<rect x="8" y="43" width="52" height="133" rx="2" fill="#0d141d" stroke="#27313b"/><rect x="64" y="43" width="52" height="133" rx="2" fill="#0d141d" stroke="#27313b"/><rect x="120" y="43" width="52" height="133" rx="2" fill="#0d141d" stroke="#27313b"/><rect x="176" y="43" width="52" height="133" rx="2" fill="#0d141d" stroke="#27313b"/>
+</g>
+<g font-size="8" font-weight="bold" text-anchor="middle"><text x="34" y="57" fill="#438cff">DRUM</text><text x="90" y="57" fill="#32d18a">BASS</text><text x="146" y="57" fill="#f3c64e">DX</text><text x="202" y="57" fill="#ff914d">SAMP</text></g>
+<g fill="#27313b"><rect x="21" y="70" width="26" height="80"/><rect x="77" y="70" width="26" height="80"/><rect x="133" y="70" width="26" height="80"/><rect x="189" y="70" width="26" height="80"/></g>
+<g><rect x="21" y="102" width="26" height="48" fill="#438cff"/><rect x="77" y="88" width="26" height="62" fill="#32d18a"/><rect x="133" y="116" width="26" height="34" fill="#f3c64e"/><rect x="189" y="95" width="26" height="55" fill="#ff914d"/></g>
+<g font-size="8" fill="#edf2f4" text-anchor="middle"><text x="34" y="164">-6.0</text><text x="90" y="164">-3.0</text><text x="146" y="164">-9.0</text><text x="202" y="164">-4.5</text></g>
+<g font-size="7" fill="#7e8995" text-anchor="middle"><text x="34" y="188">K1</text><text x="90" y="188">K2</text><text x="146" y="188">K3</text><text x="202" y="188">K4</text></g>
+<rect x="8" y="198" width="224" height="1" fill="#27313b"/><text x="9" y="212" fill="#edf2f4" font-size="8">BANK  LEVEL</text><text x="231" y="212" fill="#7e8995" font-size="7" text-anchor="end">SELECT: PAN / SEND</text>
+<text x="9" y="230" fill="#edf2f4" font-size="8">GLO  MIXER</text><text x="231" y="230" fill="#7e8995" font-size="7" text-anchor="end">WHITE KEYS: DRUM VOICES</text>
+</g></svg>
