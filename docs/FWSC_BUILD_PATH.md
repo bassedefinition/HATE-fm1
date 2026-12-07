@@ -4,14 +4,14 @@
 
 ## Latest confirmed diagnostic package
 
-- Target workflow: [HATE FM-1 firmware package](https://github.com/bassedefinition/HATE-fm1/actions/runs/47886325244) — success.
-- Source commit: `5a622a981c5cdcf8fa29903cc972caf38802edaf`.
-- Artifact: `HATE-FM1-diagnostic-fwsc` (artifact ID `16089907157`).
+- Target workflow: [HATE FM-1 firmware package](https://github.com/bassedefinition/HATE-fm1/actions/runs/47887041617) — success.
+- Source commit: `f5f73935e6da4583fe324d8cbf325e89d4c98910`.
+- Artifact: `HATE-FM1-diagnostic-fwsc` (artifact ID `16089578538`).
 - Packaged `fm1.fwsc`: 352,820 bytes.
 - Linked application image: `app.bin`, 314,656 bytes.
-- SHA-256 of `fm1.fwsc`: `954a3530e56f1d1b6b7aaf35773bfe225fd9deb71a77b0cde00329e96babfb6d`.
-- Linker map and audit artifact: `HATE-FM1-link-audit` (artifact ID `16088184814`); the DRUM+BASS+DX+SAMPLER map audit passed.
-- Host regression run: [HATE host tests](https://github.com/bassedefinition/HATE-fm1/actions/runs/47886325320) — success, including target DSP tests, UI simulation, sampler envelope tests, mute-marker checks, global tempo/swing controls and PC twin.
+- SHA-256 of `fm1.fwsc`: `919aa3f467b9c01350f5a1ff74c7d2b2f1fd08e7075200efa4fa011b529432df`.
+- Linker map and audit artifact: `HATE-FM1-link-audit` (artifact ID `16090866044`); the DRUM+BASS+DX+SAMPLER map audit passed, including global clock and sampler UI state.
+- Host regression run: [HATE host tests](https://github.com/bassedefinition/HATE-fm1/actions/runs/47887041381) — success, including target DSP tests, UI simulation, sampler envelope tests, mute-marker checks, global tempo/swing controls, clock-accumulator tests and PC twin.
 
 The package is a diagnostic build, not a hardware-validated release. The map audit verifies static section placement and known state/queue sizes; it does not measure runtime stack high-water, worst-case ISR deadline or physical hardware behaviour. The product identity and updater handshake still require verification against the actual unit. See [RESOURCE_BUDGET.md](RESOURCE_BUDGET.md) for the current RAM/flash snapshot and remaining measurements.
 
