@@ -1,6 +1,6 @@
 # HATE architecture
 
-HATE is an independent firmware product for the M-VAVE FM-1. The musical application and DSP are developed independently; the hardware dependency is the reviewed MIT FM-1 Core platform. No reference firmware, other firmware, other firmware, other firmware or other firmware application source is imported.
+HATE is an independent firmware product for the M-VAVE FM-1. The musical application and DSP are developed independently; the hardware dependency is the reviewed MIT FM-1 Core platform. No source from any reference or third-party firmware application is imported.
 
 ## Target
 
@@ -61,6 +61,6 @@ The logical routes and scan-code translation are host-tested. Exact tactile disc
 
 ## Implementation status and open integration
 
-DRUM, BASS, DX and SAMPLER each have target-side engine modules, bounded control/event queues and target render functions in the diagnostic build. Their presence in the link map does not prove that the complete product graph is integrated or that all performance targets are met.
+DRUM, BASS, DX and SAMPLER each have target-side engine modules, bounded control/event queues and target render functions in the diagnostic build. SAMPLER exposes per-slot attack/release envelopes in its SOUND page. Their presence in the link map does not prove that the complete product graph is integrated or that all performance targets are met.
 
 Still open: a unified four-track target mixer and routing graph, complete shared master/FX path, finished screen/UI integration, sample import and project persistence, MIDI workflows, measured audio deadline/CPU/stack headroom, and physical FM-1 validation. The target .fwsc packaging path is operational; safe device installation is not yet validated.
