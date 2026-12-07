@@ -305,7 +305,7 @@ static void test_transport_buttons(void)
 
 int main(void)
 {
-    test_love_aligned_one_tap_destinations();
+    test_one_tap_destinations();
     test_live_destinations_are_global_from_every_context();
     test_clip_key_matrix();
     test_track_and_drum_mutes_are_independent();
