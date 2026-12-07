@@ -15,6 +15,15 @@ static const hate_ui_route HATE_UI_GROUPS[] = {
     {HATE_UI_BTN_EDIT, HATE_UI_SOUND}
 };
 
+static uint8_t wrap_index(uint8_t current, int16_t delta, uint8_t count)
+{
+    int next;
+    if (count == 0u) return 0u;
+    next = ((int)current + (int)delta) % (int)count;
+    if (next < 0) next += (int)count;
+    return (uint8_t)next;
+}
+
 static hate_ui_action action(hate_ui_action_type type, uint8_t index,
                              uint8_t subindex, int16_t value)
 {
@@ -153,7 +162,7 @@ hate_ui_action hate_ui_turn_encoder(hate_ui_state *ui, hate_ui_encoder encoder,
 
     if (ui->view == HATE_UI_SOUND) {
         if (ui->focused_track == HATE_UI_TRACKS - 1u && encoder == HATE_UI_ENC_K4) {
-            ui->focused_sampler_slot = (uint8_t)((ui->focused_sampler_slot + 1u) % 4u);
+            ui->focused_sampler_slot = wrap_index(ui->focused_sampler_slot, delta, 4u);
             return action(HATE_UI_ACT_SAMPLER_SLOT_FOCUS, ui->focused_sampler_slot, 0u, 0);
         }
         if (ui->focused_track == HATE_UI_TRACKS - 1u &&
@@ -162,12 +171,15 @@ hate_ui_action hate_ui_turn_encoder(hate_ui_state *ui, hate_ui_encoder encoder,
                           (uint8_t)(encoder - HATE_UI_ENC_K1), ui->sound_bank, delta);
         if (ui->focused_track == 0u && encoder == HATE_UI_ENC_K4) {
             uint8_t voice = ui->focused_drum_voice == HATE_UI_NO_DRUM_VOICE ? 0u :
-                            (uint8_t)((ui->focused_drum_voice + 1u) % HATE_UI_DRUM_VOICES);
+                            wrap_index(ui->focused_drum_voice, delta,
+                                       HATE_UI_DRUM_VOICES);
             ui->focused_drum_voice = voice;
             return action(HATE_UI_ACT_DRUM_SOUND_VOICE_FOCUS, voice, 0u, 0);
         }
-        if (ui->focused_track == HATE_UI_TRACKS - 1u && encoder == HATE_UI_ENC_SELECT) {
-            ui->sound_bank = (uint8_t)(ui->sound_bank == 0u ? 1u : 0u);
+        if (encoder == HATE_UI_ENC_SELECT) {
+            uint8_t bank_count = ui->focused_track == HATE_UI_TRACKS - 1u ? 2u :
+                                 ui->focused_track == 0u ? 5u : 3u;
+            ui->sound_bank = wrap_index(ui->sound_bank, delta, bank_count);
             return action(HATE_UI_ACT_SOUND_BANK_CHANGED, ui->sound_bank, 0u, 0);
         }
         if (ui->focused_track == 0u && encoder >= HATE_UI_ENC_K1 &&
@@ -176,17 +188,6 @@ hate_ui_action hate_ui_turn_encoder(hate_ui_state *ui, hate_ui_encoder encoder,
                 return action(HATE_UI_ACT_NONE, 0u, 0u, 0);
             return action(HATE_UI_ACT_SOUND_PARAM_DELTA,
                           (uint8_t)(encoder - HATE_UI_ENC_K1), ui->sound_bank, delta);
-        }
-        if (encoder == HATE_UI_ENC_SELECT && ui->focused_track == 0u) {
-            int bank_count = ui->focused_track == 0u ? 5 : 3;
-            int bank = ((int)ui->sound_bank + (delta > 0 ? 1 : -1) + bank_count) % bank_count;
-            ui->sound_bank = (uint8_t)bank;
-            return action(HATE_UI_ACT_SOUND_BANK_CHANGED, ui->sound_bank, 0u, 0);
-        }
-        if (encoder == HATE_UI_ENC_SELECT) {
-            int bank = ((int)ui->sound_bank + (delta > 0 ? 1 : -1) + 3) % 3;
-            ui->sound_bank = (uint8_t)bank;
-            return action(HATE_UI_ACT_SOUND_BANK_CHANGED, ui->sound_bank, 0u, 0);
         }
         if (encoder >= HATE_UI_ENC_K1 && encoder <= HATE_UI_ENC_K4)
             return action(HATE_UI_ACT_SOUND_PARAM_DELTA,
@@ -198,10 +199,8 @@ hate_ui_action hate_ui_turn_encoder(hate_ui_state *ui, hate_ui_encoder encoder,
         return action(HATE_UI_ACT_NONE, 0u, 0u, 0);
 
     if (encoder == HATE_UI_ENC_SELECT) {
-        int bank = (int)ui->mix_bank + (delta > 0 ? 1 : -1);
-        bank %= 4;
-        if (bank < 0) bank += 4;
-        ui->mix_bank = (hate_ui_mix_bank)bank;
+        ui->mix_bank = (hate_ui_mix_bank)wrap_index((uint8_t)ui->mix_bank,
+                                                    delta, 4u);
         return action(HATE_UI_ACT_MIX_BANK_CHANGED, (uint8_t)ui->mix_bank, 0u, 0);
     }
 
