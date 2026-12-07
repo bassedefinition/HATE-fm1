@@ -104,7 +104,7 @@ static void test_trim_and_loop_playback(void)
     assert(hate_target_sampler_load_sample(0u, trimmed_pcm, 8u) == 0);
     hate_target_sampler_set_muted(0u);
     assert(hate_target_sampler_post_params(0u, 127u, 64u, 64u,
-                                           64u, 127u, 0u) == 0);
+                                           64u, 127u, 0u, 0u, 127u) == 0);
     assert(hate_target_sampler_post_trigger(0u, 127u) == 0);
     memset(out, 0, sizeof(out));
     assert(hate_target_sampler_render(out, 1u, 1u) == 0);
@@ -116,7 +116,7 @@ static void test_trim_and_loop_playback(void)
     assert(hate_target_sampler_load_sample(0u, loop_pcm, 4u) == 0);
     hate_target_sampler_set_muted(0u);
     assert(hate_target_sampler_post_params(0u, 127u, 64u, 64u,
-                                           0u, 127u, 1u) == 0);
+                                           0u, 127u, 1u, 0u, 127u) == 0);
     assert(hate_target_sampler_post_trigger(0u, 127u) == 0);
     memset(out, 0, sizeof(out));
     assert(hate_target_sampler_render(out, 16u, 1u) == 0);
@@ -130,7 +130,7 @@ static void test_trim_and_loop_playback(void)
     assert(hate_target_sampler_load_sample(0u, short_loop_pcm, 3u) == 0);
     hate_target_sampler_set_muted(0u);
     assert(hate_target_sampler_post_params(0u, 127u, 64u, 127u,
-                                           0u, 127u, 1u) == 0);
+                                           0u, 127u, 1u, 0u, 127u) == 0);
     assert(hate_target_sampler_post_trigger(0u, 127u) == 0);
     memset(out, 0, sizeof(out));
     assert(hate_target_sampler_render(out, 2u, 1u) == 0);
@@ -148,7 +148,7 @@ static void render_pitch_variant(uint8_t pitch, int32_t *out)
     assert(hate_target_sampler_load_sample(0u, pcm, 256u) == 0);
     hate_target_sampler_set_muted(0u);
     assert(hate_target_sampler_post_params(0u, 127u, 64u, pitch,
-                                            0u, 127u, 0u) == 0);
+                                            0u, 127u, 0u, 0u, 127u) == 0);
     assert(hate_target_sampler_post_trigger(0u, 127u) == 0);
     memset(out, 0, HATE_TARGET_SAMPLER_BLOCK_FRAMES * 2u * sizeof(int32_t));
     assert(hate_target_sampler_render(out, HATE_TARGET_SAMPLER_BLOCK_FRAMES, 1u) == 0);
@@ -173,7 +173,7 @@ static int32_t render_first_sample_mode(uint8_t mode)
     assert(hate_target_sampler_load_sample(0u, pcm, 4u) == 0);
     hate_target_sampler_set_muted(0u);
     assert(hate_target_sampler_post_params(0u, 127u, 64u, 64u,
-                                           0u, 127u, mode) == 0);
+                                           0u, 127u, mode, 0u, 127u) == 0);
     assert(hate_target_sampler_post_trigger(0u, 127u) == 0);
     memset(out, 0, sizeof(out));
     assert(hate_target_sampler_render(out, 1u, 1u) == 0);
@@ -191,7 +191,7 @@ static void test_reverse_fractional_interpolation(void)
     hate_target_sampler_set_muted(0u);
     assert(hate_target_sampler_post_params(0u, 127u, 64u, 63u,
                                            0u, 127u,
-                                           HATE_TARGET_SAMPLER_MODE_REVERSE) == 0);
+                                           HATE_TARGET_SAMPLER_MODE_REVERSE, 0u, 127u) == 0);
     assert(hate_target_sampler_post_trigger(0u, 127u) == 0);
     memset(out, 0, sizeof(out));
     assert(hate_target_sampler_render(out, 2u, 1u) == 0);
@@ -215,7 +215,7 @@ static void test_reverse_and_mode_bitfield(void)
     assert(hate_target_sampler_load_sample(0u, short_pcm, 3u) == 0);
     hate_target_sampler_set_muted(0u);
     assert(hate_target_sampler_post_params(0u, 127u, 64u, 127u,
-                                           0u, 127u, 3u) == 0);
+                                           0u, 127u, 3u, 0u, 127u) == 0);
     assert(hate_target_sampler_post_trigger(0u, 127u) == 0);
     memset(out, 0, sizeof(out));
     assert(hate_target_sampler_render(out, 2u, 1u) == 0);
@@ -223,7 +223,7 @@ static void test_reverse_and_mode_bitfield(void)
     assert(out[0] > out[2] && out[2] > 0); /* reverse-loop steps backward through a short region */
 
     assert(hate_target_sampler_post_params(0u, 127u, 64u, 64u,
-                                           0u, 127u, 4u) == -1);
+                                           0u, 127u, 4u, 0u, 127u) == -1);
 }
 
 static void test_slot_level_controls_audio_gain(void)
@@ -232,7 +232,7 @@ static void test_slot_level_controls_audio_gain(void)
     hate_target_sampler_init();
     assert(hate_target_sampler_post_params(0u, 0u, 64u, 64u,
                                            0u, 127u,
-                                           HATE_TARGET_SAMPLER_MODE_SHOT) == 0);
+                                           HATE_TARGET_SAMPLER_MODE_SHOT, 0u, 127u) == 0);
     assert(hate_target_sampler_post_trigger(0u, 127u) == 0);
     memset(out, 0, sizeof(out));
     assert(hate_target_sampler_render(out, HATE_TARGET_SAMPLER_BLOCK_FRAMES, 1u) == 0);
@@ -241,7 +241,7 @@ static void test_slot_level_controls_audio_gain(void)
     hate_target_sampler_init();
     assert(hate_target_sampler_post_params(0u, 127u, 64u, 64u,
                                            0u, 127u,
-                                           HATE_TARGET_SAMPLER_MODE_SHOT) == 0);
+                                           HATE_TARGET_SAMPLER_MODE_SHOT, 0u, 127u) == 0);
     assert(hate_target_sampler_post_trigger(0u, 127u) == 0);
     memset(out, 0, sizeof(out));
     assert(hate_target_sampler_render(out, HATE_TARGET_SAMPLER_BLOCK_FRAMES, 1u) == 0);
@@ -256,7 +256,7 @@ static void test_four_voice_polyphony_and_voice_stealing(void)
         uint8_t pan = (slot & 1u) ? 127u : 0u;
         assert(hate_target_sampler_post_params(
             slot, 127u, pan, 64u, 0u, 127u,
-            HATE_TARGET_SAMPLER_MODE_LOOP) == 0);
+            HATE_TARGET_SAMPLER_MODE_LOOP, 0u, 127u) == 0);
         assert(hate_target_sampler_post_trigger(slot, 127u) == 0);
     }
     memset(out, 0, sizeof(out));
@@ -284,20 +284,20 @@ static void test_level_and_pan_are_live_on_active_voice(void)
     assert(hate_target_sampler_load_sample(0u, pcm, 4u) == 0);
     hate_target_sampler_set_muted(0u);
     assert(hate_target_sampler_post_params(0u, 127u, 64u, 64u,
-                                           0u, 127u, HATE_TARGET_SAMPLER_MODE_LOOP) == 0);
+                                           0u, 127u, HATE_TARGET_SAMPLER_MODE_LOOP, 0u, 127u) == 0);
     assert(hate_target_sampler_post_trigger(0u, 127u) == 0);
     memset(out, 0, sizeof(out));
     assert(hate_target_sampler_render(out, 1u, 1u) == 0);
     assert(out[0] != 0 && out[1] != 0);
 
     assert(hate_target_sampler_post_params(0u, 0u, 64u, 64u,
-                                           0u, 127u, HATE_TARGET_SAMPLER_MODE_LOOP) == 0);
+                                           0u, 127u, HATE_TARGET_SAMPLER_MODE_LOOP, 0u, 127u) == 0);
     memset(out, 0, sizeof(out));
     assert(hate_target_sampler_render(out, 1u, 1u) == 0);
     assert(out[0] == 0 && out[1] == 0); /* live level reaches an already-active voice */
 
     assert(hate_target_sampler_post_params(0u, 127u, 0u, 64u,
-                                           0u, 127u, HATE_TARGET_SAMPLER_MODE_LOOP) == 0);
+                                           0u, 127u, HATE_TARGET_SAMPLER_MODE_LOOP, 0u, 127u) == 0);
     memset(out, 0, sizeof(out));
     assert(hate_target_sampler_render(out, 1u, 1u) == 0);
     assert(out[0] != 0 && out[1] == 0); /* live pan hard-left on same voice */
@@ -308,7 +308,7 @@ static void test_parameter_queue_and_stereo_pan(void)
     int32_t out[HATE_TARGET_SAMPLER_BLOCK_FRAMES * 2u];
     int32_t left = 0, right = 0;
     hate_target_sampler_init();
-    assert(hate_target_sampler_post_params(0u, 127u, 0u, 64u, 0u, 127u, 0u) == 0);
+    assert(hate_target_sampler_post_params(0u, 127u, 0u, 64u, 0u, 127u, 0u, 0u, 127u) == 0);
     assert(hate_target_sampler_post_trigger(0u, 127u) == 0);
     memset(out, 0, sizeof(out));
     assert(hate_target_sampler_render(out, HATE_TARGET_SAMPLER_BLOCK_FRAMES, 1u) == 0);
@@ -319,7 +319,7 @@ static void test_parameter_queue_and_stereo_pan(void)
     assert(left > 0 && right == 0);
 
     hate_target_sampler_init();
-    assert(hate_target_sampler_post_params(0u, 127u, 127u, 64u, 0u, 127u, 0u) == 0);
+    assert(hate_target_sampler_post_params(0u, 127u, 127u, 64u, 0u, 127u, 0u, 0u, 127u) == 0);
     assert(hate_target_sampler_post_trigger(0u, 127u) == 0);
     memset(out, 0, sizeof(out));
     assert(hate_target_sampler_render(out, HATE_TARGET_SAMPLER_BLOCK_FRAMES, 1u) == 0);
@@ -330,12 +330,12 @@ static void test_parameter_queue_and_stereo_pan(void)
     }
     assert(left == 0 && right > 0);
 
-    assert(hate_target_sampler_post_params(4u, 100u, 64u, 64u, 0u, 127u, 0u) == -1);
-    assert(hate_target_sampler_post_params(0u, 128u, 64u, 64u, 0u, 127u, 0u) == -1);
+    assert(hate_target_sampler_post_params(4u, 100u, 64u, 64u, 0u, 127u, 0u, 0u, 127u) == -1);
+    assert(hate_target_sampler_post_params(0u, 128u, 64u, 64u, 0u, 127u, 0u, 0u, 127u) == -1);
     hate_target_sampler_init();
     for (unsigned i = 0; i < 15u; ++i)
-        assert(hate_target_sampler_post_params(0u, 100u, 64u, 64u, 0u, 127u, 0u) == 0);
-    assert(hate_target_sampler_post_params(0u, 100u, 64u, 64u, 0u, 127u, 0u) == -2);
+        assert(hate_target_sampler_post_params(0u, 100u, 64u, 64u, 0u, 127u, 0u, 0u, 127u) == 0);
+    assert(hate_target_sampler_post_params(0u, 100u, 64u, 64u, 0u, 127u, 0u, 0u, 127u) == -2);
 }
 
 int main(void)
