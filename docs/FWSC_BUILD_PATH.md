@@ -13,7 +13,7 @@
 - Linker map and audit artifact: `HATE-FM1-link-audit` (artifact ID `16090866044`); the DRUM+BASS+DX+SAMPLER map audit passed, including global clock and sampler UI state.
 - Host regression run: [HATE host tests](https://github.com/bassedefinition/HATE-fm1/actions/runs/47887041381) — success, including target DSP tests, UI simulation, sampler envelope tests, mute-marker checks, global tempo/swing controls, clock-accumulator tests and PC twin.
 
-The package is a diagnostic build, not a hardware-validated release. The map audit verifies static section placement and known state/queue sizes; it does not measure runtime stack high-water, worst-case ISR deadline or physical hardware behaviour. The product identity and updater handshake still require verification against the actual unit. See [RESOURCE_BUDGET.md](RESOURCE_BUDGET.md) for the current RAM/flash snapshot and remaining measurements.
+The package is a diagnostic build, not a hardware-validated release. The map audit verifies static section placement and known state/queue sizes. The GLOBAL page now exposes the platform's measured peak audio-ISR duration as a percentage of the block budget, plus overrun and short-interval counters; no physical-unit readings have yet been collected. Runtime stack high-water and worst-case combined-engine deadline still require measurement. The product identity and updater handshake still require verification against the actual unit. See [RESOURCE_BUDGET.md](RESOURCE_BUDGET.md) for the current RAM/flash snapshot and remaining measurements.
 
 ## Correct target silicon
 
@@ -68,7 +68,7 @@ The reviewed platform exposes:
 - A 240 × 240 screen and RGB565 drawing/blit functions.
 - A control snapshot with the physical keys, buttons, seven encoder detent counters and analogue controls.
 
-The host audio graph remains a separate floating-point reference and is not called from the target ISR. Target DRUM, BASS and DX use fixed-point arithmetic; the control task posts events and parameter changes through bounded queues, and the audio callback alone owns synthesis state. The expanded map audit verifies DRUM/BASS/DX render-code placement, lookup tables, engine state and queues in RAM0. It does not measure worst-case combined 128-frame execution time or stack headroom; no target cycle/deadline measurement has yet been recorded.
+The host audio graph remains a separate floating-point reference and is not called from the target ISR. Target DRUM, BASS and DX use fixed-point arithmetic; the control task posts events and parameter changes through bounded queues, and the audio callback alone owns synthesis state. The expanded map audit verifies all four render-code paths, lookup tables, engine state, bounded queues and the audio-health state in RAM0. FM-1 Core exposes timer-based audio statistics; HATE samples them from the control task and displays peak ISR time relative to the 128-frame budget, plus overrun and short-interval counters. These values become meaningful only on a running physical unit; worst-case combined-engine execution and stack high-water still need measurement.
 
 ## Required delivery gates
 
