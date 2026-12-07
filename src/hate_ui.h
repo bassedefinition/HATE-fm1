@@ -10,6 +10,7 @@
 #define HATE_UI_NO_DRUM_VOICE 0xFFu
 #define HATE_UI_DX_TRACK 2u
 #define HATE_UI_DX_OPERATORS 6u
+#define HATE_UI_MIX_BANKS 2u /* Only LEVEL and PAN are currently routed on all tracks. */
 
 typedef enum {
     HATE_UI_STUDIO = 0,
