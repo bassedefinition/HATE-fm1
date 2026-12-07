@@ -12,6 +12,7 @@ static uint32_t sim_time_ms;
 static uint32_t sim_peak_ticks = 40u;
 static uint32_t sim_overruns;
 static uint32_t sim_short_intervals;
+static uint32_t sim_device_clock = 44118u;
 
 uint32_t fm1_millis(void)
 {
@@ -31,7 +32,7 @@ void fm1_audio_stats_read(struct fm1_audio_stats *out)
 
 uint32_t fm1_device_clock(void)
 {
-    return 44118u; /* yields a 128-tick block budget in this UI-only simulator */
+    return sim_device_clock; /* yields a 128-tick block budget in this UI-only simulator */
 }
 
 void fm1_controls_init(void)
@@ -481,6 +482,14 @@ int main(void)
         assert(changed > 0u);
     }
     save_ppm("build/ui-global-audio-health-updated.ppm");
+
+    /* If the platform clock is unavailable, show WAIT rather than a false
+       zero-percent load reading. */
+    sim_device_clock = 0u;
+    for (unsigned tick = 0; tick < 30u; ++tick) groove_screen_control();
+    save_ppm("build/ui-global-audio-health-wait.ppm");
+    sim_device_clock = 44118u;
+    for (unsigned tick = 0; tick < 30u; ++tick) groove_screen_control();
 
     /* REC is deliberately honest until MIDI capture/overdub exists. */
     sim_controls.buttons = 1u << 13;
