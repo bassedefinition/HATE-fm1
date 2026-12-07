@@ -39,11 +39,20 @@ uint32_t fm1_device_clock(void)
    interrupt does; otherwise a long sequence of UI gestures creates artificial
    EVENT DROP warnings that cannot occur with a running audio callback. */
 static int32_t sim_audio_drain[FM1_BLOCK_WORDS];
+static uint32_t sim_audio_peak;
+static uint32_t sim_audio_clipped_samples;
 static void sim_control_tick(void)
 {
     groove_screen_control();
     memset(sim_audio_drain, 0, sizeof(sim_audio_drain));
     assert(fm1_app_render(sim_audio_drain, FM1_BLOCK_FRAMES) == 0);
+    for (unsigned i = 0; i < FM1_BLOCK_WORDS; ++i) {
+        int64_t sample = sim_audio_drain[i];
+        uint32_t magnitude = (uint32_t)(sample < 0 ? -sample : sample);
+        if (magnitude > sim_audio_peak) sim_audio_peak = magnitude;
+        if (sample >= 8388607 || sample <= -8388608)
+            ++sim_audio_clipped_samples;
+    }
 }
 
 void fm1_controls_init(void)
@@ -689,6 +698,38 @@ int main(void)
     sim_controls.encoders[2] = 0;
     sim_control_tick();
     save_ppm("build/ui-sound-sub.ppm");
+
+    /* Bring all four engines back together and measure the actual combined
+       target output over a full second of simulated control/audio service. */
+    sim_controls.buttons = 1u << 11; /* SEQ -> PART MUTE */
+    sim_control_tick();
+    sim_controls.buttons = 0u;
+    sim_control_tick();
+    sim_controls.keys = 1u << 0; /* unmute DRUM */
+    sim_control_tick();
+    sim_controls.keys = 0u;
+    sim_control_tick();
+    sim_controls.keys = 1u << 2; /* unmute BASS */
+    sim_control_tick();
+    sim_controls.keys = 0u;
+    sim_control_tick();
+    sim_controls.keys = 1u << 4; /* unmute DX */
+    sim_control_tick();
+    sim_controls.keys = 0u;
+    sim_control_tick();
+    assert(pixel(8u, 72u) != 0xF800u);
+    assert(pixel(66u, 72u) != 0xF800u);
+    assert(pixel(124u, 72u) != 0xF800u);
+    assert(pixel(182u, 72u) != 0xF800u);
+    sim_audio_peak = 0u;
+    sim_audio_clipped_samples = 0u;
+    sim_controls.buttons = 1u << 12; /* launch all four seeded slot-01 clips */
+    sim_control_tick();
+    sim_controls.buttons = 0u;
+    for (unsigned tick = 0; tick < 100u; ++tick) sim_control_tick();
+    assert(sim_audio_peak > 0u);
+    assert(sim_audio_clipped_samples == 0u);
+    save_ppm("build/ui-four-engine-mix.ppm");
     puts("HATE target UI and fixed-point audio proof tests passed");
     return 0;
 }
