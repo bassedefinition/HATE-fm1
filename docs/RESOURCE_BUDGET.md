@@ -39,6 +39,7 @@ The remainder is **not** a measurement of free runtime RAM. Stack high-water, al
 | SAMPLER trigger and parameter queues | bounded 16-slot SPSC arrays |
 | Peak-meter state | four byte-sized engine peak holds; 8 bytes of UI cache/clock |
 | Global clock state | 3 bytes — 16-bit BPM and 8-bit swing |
+| Clock runtime state | 16 bytes — 32-bit millisecond stamp, 32-bit fractional remainder and 64-bit target tick |
 | SAMPLER UI parameters / cache | 32 / 32 bytes — eight byte-sized parameters per slot, including ATTACK and RELEASE |
 
 The sampler's four PCM slots are a deliberate fixed RAM budget. Sample import, persistence and larger sample storage are not yet part of the complete product workflow.
