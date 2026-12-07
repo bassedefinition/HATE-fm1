@@ -937,7 +937,7 @@ static void sync_target_dsp_params(void)
         if (memcmp(values, g_sampler_param_cache[slot], sizeof(values)) != 0) {
             if (hate_target_sampler_post_params(slot, values[0], values[1],
                                                  values[2], values[3], values[4],
-                                                 values[5], 0u, 127u) < 0) {
+                                                 values[5], 0u, 0u) < 0) {
                 g_audio_queue_overflow = 1u;
             } else {
                 memcpy(g_sampler_param_cache[slot], values, sizeof(values));
