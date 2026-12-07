@@ -98,8 +98,8 @@ static uint8_t g_track_params[HATE_UI_TRACKS][16];
 static uint8_t g_drum_params[HATE_UI_DRUM_VOICES][3];
 static uint8_t g_dsp_voice_cache[HATE_UI_DRUM_VOICES][3];
 static uint8_t g_dsp_master_cache[3];
-static uint8_t g_sampler_params[HATE_TARGET_SAMPLER_SLOTS][6];
-static uint8_t g_sampler_param_cache[HATE_TARGET_SAMPLER_SLOTS][6];
+static uint8_t g_sampler_params[HATE_TARGET_SAMPLER_SLOTS][8];
+static uint8_t g_sampler_param_cache[HATE_TARGET_SAMPLER_SLOTS][8];
 static uint8_t g_sampler_preset_index;
 static const char *const g_sampler_preset_names[4] = {"RAW BANK", "DUST BANK", "TIGHT BANK", "METAL BANK"};
 static uint8_t g_drum_shape[HATE_UI_DRUM_VOICES][6];
@@ -323,16 +323,32 @@ static const char *sampler_preset_label(void)
 static void apply_sampler_bank(uint8_t bank)
 {
     /* Last value is a mode bitfield: 0 shot, 1 loop, 2 reverse, 3 reverse-loop. */
-    static const uint8_t values[4][4][6] = {
-        {{100u,64u,64u,0u,127u,0u},{96u,48u,56u,0u,127u,0u},{92u,80u,70u,0u,127u,0u},{88u,56u,62u,0u,127u,0u}},
-        {{92u,48u,48u,8u,112u,0u},{110u,80u,52u,0u,127u,1u},{84u,32u,42u,4u,96u,1u},{96u,96u,58u,0u,127u,1u}},
-        {{112u,64u,76u,0u,127u,0u},{100u,48u,70u,0u,127u,0u},{88u,80u,82u,0u,127u,0u},{92u,56u,74u,0u,127u,0u}},
-        {{104u,56u,92u,0u,127u,2u},{96u,88u,104u,0u,127u,0u},{100u,40u,88u,12u,108u,3u},{108u,72u,96u,0u,127u,1u}}
+    static const uint8_t values[4][4][8] = {
+        /* RAW: unshaped one-shots. */
+        {{100u,64u,64u,0u,127u,0u,0u,0u},
+         {96u,48u,56u,0u,127u,0u,0u,0u},
+         {92u,80u,70u,0u,127u,0u,0u,0u},
+         {88u,56u,62u,0u,127u,0u,0u,0u}},
+        /* DUST: softened attacks and longer tails. */
+        {{92u,48u,48u,8u,112u,0u,8u,24u},
+         {110u,80u,52u,0u,127u,1u,4u,18u},
+         {84u,32u,42u,4u,96u,1u,0u,6u},
+         {96u,96u,58u,0u,127u,1u,2u,20u}},
+        /* TIGHT: near-instant starts and short releases. */
+        {{112u,64u,76u,0u,127u,0u,0u,0u},
+         {100u,48u,70u,0u,127u,0u,0u,4u},
+         {88u,80u,82u,0u,127u,0u,0u,0u},
+         {92u,56u,74u,0u,127u,0u,0u,6u}},
+        /* METAL: long resonant tails on the metallic slots. */
+        {{104u,56u,92u,0u,127u,2u,0u,18u},
+         {96u,88u,104u,0u,127u,0u,0u,22u},
+         {100u,40u,88u,12u,108u,3u,0u,8u},
+         {108u,72u,96u,0u,127u,1u,0u,18u}}
     };
     if (bank >= 4u) return;
     g_sampler_preset_index = bank;
     for (uint8_t slot = 0; slot < HATE_TARGET_SAMPLER_SLOTS; ++slot)
-        for (uint8_t parameter = 0; parameter < 6u; ++parameter)
+        for (uint8_t parameter = 0; parameter < 8u; ++parameter)
             g_sampler_params[slot][parameter] = values[bank][slot][parameter];
     g_message = g_sampler_preset_names[bank];
     start_pixel_fx(120u, 145u, C_LIME);
@@ -458,10 +474,15 @@ static void handle_ui_action(hate_ui_action action)
         uint8_t max_value = 127u;
         if (g_ui.focused_track == HATE_SAMPLER) {
             uint8_t slot = g_ui.focused_sampler_slot;
-            uint8_t parameter = (uint8_t)(action.index + (action.subindex ? 3u : 0u));
-            if (slot < HATE_TARGET_SAMPLER_SLOTS && action.index < 3u &&
-                parameter < 6u) {
-                if (action.subindex && action.index == 2u) {
+            uint8_t parameter = 0xFFu;
+            if (action.subindex == 0u && action.index < 3u)
+                parameter = action.index;
+            else if (action.subindex == 1u && action.index < 3u)
+                parameter = (uint8_t)(action.index + 3u);
+            else if (action.subindex == 2u && action.index < 2u)
+                parameter = (uint8_t)(action.index + 6u);
+            if (slot < HATE_TARGET_SAMPLER_SLOTS && parameter < 8u) {
+                if (action.subindex == 1u && action.index == 2u) {
                     int mode = ((int)g_sampler_params[slot][parameter] +
                                 (int)action.value) % 4;
                     if (mode < 0) mode += 4;
@@ -934,7 +955,7 @@ static void sync_target_dsp_params(void)
         }
     }
     for (uint8_t slot = 0; slot < HATE_TARGET_SAMPLER_SLOTS; ++slot) {
-        uint8_t values[6];
+        uint8_t values[8];
         values[0] = combine_level(
             combine_level(g_track_params[HATE_SAMPLER][HATE_UI_MIX_LEVEL],
                           g_sampler_params[slot][0]), master_level);
@@ -944,10 +965,12 @@ static void sync_target_dsp_params(void)
         values[3] = g_sampler_params[slot][3];
         values[4] = g_sampler_params[slot][4];
         values[5] = g_sampler_params[slot][5];
+        values[6] = g_sampler_params[slot][6];
+        values[7] = g_sampler_params[slot][7];
         if (memcmp(values, g_sampler_param_cache[slot], sizeof(values)) != 0) {
             if (hate_target_sampler_post_params(slot, values[0], values[1],
                                                  values[2], values[3], values[4],
-                                                 values[5], 0u, 0u) < 0) {
+                                                 values[5], values[6], values[7]) < 0) {
                 g_audio_queue_overflow = 1u;
             } else {
                 memcpy(g_sampler_param_cache[slot], values, sizeof(values));
@@ -1396,15 +1419,16 @@ static void draw_sampler_waveform(uint8_t slot)
 static void draw_sampler_sound(void)
 {
     static const char *const slot_name[4] = {"KICK", "SNARE", "HAT", "CLAP"};
-    static const char *const bank_name[2] = {"SOUND", "REGION"};
-    static const char *const param_name[2][3] = {
-        {"LEVEL", "PAN", "PITCH"}, {"START", "END", "MODE"}
+    static const char *const bank_name[3] = {"SOUND", "REGION", "ENVELOPE"};
+    static const char *const param_name[3][3] = {
+        {"LEVEL", "PAN", "PITCH"}, {"START", "END", "MODE"},
+        {"ATTACK", "RELEASE", ""}
     };
     static const char *const mode_name[4] = {"SHOT", "LOOP", "REV", "RLOOP"};
     uint8_t slot = g_ui.focused_sampler_slot < HATE_TARGET_SAMPLER_SLOTS ?
                    g_ui.focused_sampler_slot : 0u;
     draw_text(9u, 60u, slot_name[slot], 1u, C_LIME, C_BG);
-    draw_text(66u, 60u, bank_name[g_ui.sound_bank & 1u], 1u, C_CYAN, C_BG);
+    draw_text(66u, 60u, bank_name[g_ui.sound_bank], 1u, C_CYAN, C_BG);
     draw_text(130u, 60u, sampler_preset_label(), 1u, C_MUTED, C_BG);
     for (uint8_t item = 0; item < HATE_TARGET_SAMPLER_SLOTS; ++item) {
         unsigned x = 8u + (unsigned)item * 58u;
@@ -1415,17 +1439,39 @@ static void draw_sampler_sound(void)
                   item == slot ? C_LIME : C_WHITE, C_PANEL);
     }
     draw_sampler_waveform(slot);
+    if (g_ui.sound_bank == 2u) {
+        for (uint8_t knob = 0; knob < 2u; ++knob) {
+            unsigned x = 8u + (unsigned)knob * 112u;
+            unsigned y = 156u;
+            uint8_t value = g_sampler_params[slot][6u + knob];
+            char digits[4];
+            fm1_screen_fill(x, y, 104u, 56u, C_PANEL);
+            outline(x, y, 104u, 56u, C_PANEL_2);
+            draw_text(x + 7u, y + 7u, param_name[2][knob],
+                      1u, C_LIME, C_PANEL);
+            digits[0] = (char)('0' + value / 100u);
+            digits[1] = (char)('0' + (value / 10u) % 10u);
+            digits[2] = (char)('0' + value % 10u);
+            digits[3] = 0;
+            draw_text(x + 7u, y + 23u, digits, 1u, C_WHITE, C_PANEL);
+            fm1_screen_fill(x + 7u, y + 43u, 88u, 5u, C_PANEL_2);
+            fm1_screen_fill(x + 7u, y + 43u, (unsigned)value * 88u / 127u,
+                            5u, C_LIME);
+        }
+        draw_text(8u, 220u, "K1 ATTACK  K2 RELEASE", 1u, C_MUTED, C_BG);
+        return;
+    }
     for (uint8_t knob = 0; knob < 3u; ++knob) {
         unsigned x = 8u + (unsigned)knob * 76u;
         unsigned y = 156u;
-        uint8_t parameter = (uint8_t)(knob + (g_ui.sound_bank ? 3u : 0u));
+        uint8_t parameter = (uint8_t)(knob + (g_ui.sound_bank == 1u ? 3u : 0u));
         uint8_t value = g_sampler_params[slot][parameter];
         char digits[4];
         fm1_screen_fill(x, y, 68u, 56u, C_PANEL);
         outline(x, y, 68u, 56u, C_PANEL_2);
-        draw_text(x + 5u, y + 7u, param_name[g_ui.sound_bank & 1u][knob],
+        draw_text(x + 5u, y + 7u, param_name[g_ui.sound_bank][knob],
                   1u, C_LIME, C_PANEL);
-        if (g_ui.sound_bank && knob == 2u) {
+        if (g_ui.sound_bank == 1u && knob == 2u) {
             draw_text(x + 5u, y + 23u, mode_name[value & 3u],
                       1u, C_WHITE, C_PANEL);
         } else {
@@ -1437,13 +1483,13 @@ static void draw_sampler_sound(void)
         }
         fm1_screen_fill(x + 5u, y + 43u, 54u, 5u, C_PANEL_2);
         {
-            unsigned width = (g_ui.sound_bank && knob == 2u) ?
+            unsigned width = (g_ui.sound_bank == 1u && knob == 2u) ?
                              ((unsigned)(value & 3u) + 1u) * 54u / 4u :
                              (unsigned)value * 54u / 127u;
             fm1_screen_fill(x + 5u, y + 43u, width, 5u, C_LIME);
         }
     }
-    draw_text(8u, 220u, "WHITE KEYS SLOTS  SELECT SOUND/REGION",
+    draw_text(8u, 220u, "WHITE KEYS SLOTS  SELECT BANK",
               1u, C_MUTED, C_BG);
 }
 
@@ -1656,6 +1702,8 @@ void groove_screen_init(void)
         g_sampler_params[slot][3] = 0u;
         g_sampler_params[slot][4] = 127u;
         g_sampler_params[slot][5] = 0u;
+        g_sampler_params[slot][6] = 0u;
+        g_sampler_params[slot][7] = 0u;
     }
     apply_sampler_bank(0u);
     memset(g_sampler_param_cache, 0xFF, sizeof(g_sampler_param_cache));
