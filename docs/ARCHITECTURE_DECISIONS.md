@@ -88,7 +88,7 @@ Provisional mapping: HOME → CLIPS, SEQ → PART MUTE, GLO → MIXER. Physical 
 
 **Reason:** Clip launching must not leave ghost notes from the previous clip or overflow the bounded event queue at a cycle boundary.
 
-**Limit:** The runtime is a host-tested scheduling model only. Note gate/off handling, dispatch to instrument voices, and exact target block/tick conversion remain open.
+**Limit:** The portable LIVE scheduler remains host-tested. The FM-1 target control task now advances its internal clock, dispatches DRUM/BASS/DX/SAMPLER events into bounded engine queues and applies BASS/DX gate-off deadlines. External MIDI clock/input, physical timing verification and worst-case interrupt deadline measurements remain open.
 
 ## ADR-017 — One bounded stereo Q23 host audio graph
 
@@ -96,7 +96,7 @@ Provisional mapping: HOME → CLIPS, SEQ → PART MUTE, GLO → MIXER. Physical 
 
 **Reason:** The FM-1 target runtime uses stereo Q23 blocks. Keeping the host graph's output contract aligned with the target makes later integration measurable and reduces conversion ambiguity.
 
-**Limit:** The current graph is host-reference only. DX and SAMPLER are not implemented; target floating-point cost, audio interrupt timing, master FX and full target integration remain open.
+**Limit:** The host-reference graph still models only DRUM and BASS. The separate FM-1 target path now has fixed-point DRUM/BASS/DX/SAMPLER renderers, a wider four-track accumulator and one final Q23 soft limiter. Worst-case target CPU/stack, physical playback, shared master FX and send/filter routing remain open.
 
 ## ADR-018 — Audio callback owns voice state
 
