@@ -287,12 +287,29 @@ int main(void)
     sim_controls.encoders[4] = 0;
     groove_screen_control();
     save_ppm("build/ui-sound-sampler-region-reverse-loop.ppm");
+    sim_controls.encoders[0] = 1; /* SELECT -> ENVELOPE bank */
+    groove_screen_control();
+    sim_controls.encoders[0] = 0;
+    groove_screen_control();
+    sim_controls.encoders[2] = 10; /* K1 sets sample attack */
+    groove_screen_control();
+    sim_controls.encoders[2] = 0;
+    groove_screen_control();
+    sim_controls.encoders[3] = 24; /* K2 sets sample release */
+    groove_screen_control();
+    sim_controls.encoders[3] = 0;
+    groove_screen_control();
+    save_ppm("build/ui-sound-sampler-envelope.ppm");
+    sim_controls.encoders[0] = -1; /* return to REGION bank */
+    groove_screen_control();
+    sim_controls.encoders[0] = 0;
+    groove_screen_control();
     sim_controls.encoders[5] = 1; /* K4 next sample slot */
     groove_screen_control();
     sim_controls.encoders[5] = 0;
     groove_screen_control();
     save_ppm("build/ui-sound-sampler-next-slot.ppm");
-    sim_controls.encoders[0] = 1; /* return to SOUND bank */
+    sim_controls.encoders[0] = -1; /* return to SOUND bank */
     groove_screen_control();
     sim_controls.encoders[0] = 0;
     groove_screen_control();
