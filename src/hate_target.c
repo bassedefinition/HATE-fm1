@@ -135,7 +135,7 @@ static const char *const drum_name[12] = {
     "KICK", "SNAR", "CHH", "OHH", "CLAP", "LTOM",
     "HTOM", "RIM", "PERC1", "PERC2", "CYM", "AUX"
 };
-static const char *const mix_bank_name[4] = {"LEVEL", "PAN", "SEND", "FILTER"};
+static const char *const mix_bank_name[HATE_UI_MIX_BANKS] = {"LEVEL", "PAN"};
 static const char *const voice_param_name[4] = {"LEVEL", "PAN", "TONE", "DRIVE"};
 
 static const uint8_t *glyph_for(char c)
