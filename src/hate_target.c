@@ -1030,8 +1030,8 @@ static void sync_target_dsp_params(void)
     }
 }
 
-/* 96 ticks per quarter note at 120 BPM. Clock conversion stays in the control
-   task; the audio interrupt receives only queued, byte-sized trigger events. */
+/* 96 ticks per quarter note. BPM conversion stays in the control task; the
+   audio interrupt receives only queued, byte-sized trigger events. */
 static void advance_live_clock(void)
 {
     uint32_t now = fm1_millis();
@@ -1606,7 +1606,6 @@ static void draw_global(void)
     digits[2] = (char)('0' + g_global_swing % 10u);
     digits[3] = 0;
     draw_text(127u, 94u, digits, 2u, C_WHITE, C_PANEL);
-    draw_text(177u, 109u, "%", 1u, C_MUTED, C_PANEL);
 
     draw_text(9u, 157u, "CLOCK", 1u, C_CYAN, C_BG);
     draw_text(63u, 157u, "INTERNAL", 1u, C_WHITE, C_BG);
