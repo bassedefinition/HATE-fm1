@@ -447,9 +447,9 @@ int main(void)
     {
         int audible = 0;
         for (unsigned i = 0; i < FM1_BLOCK_FRAMES; ++i) {
-            assert(audio[i * 2u] == audio[i * 2u + 1u]);
             assert(audio[i * 2u] >= -8388608 && audio[i * 2u] <= 8388607);
-            if (audio[i * 2u] != 0) audible = 1;
+            assert(audio[i * 2u + 1u] >= -8388608 && audio[i * 2u + 1u] <= 8388607);
+            if (audio[i * 2u] != 0 || audio[i * 2u + 1u] != 0) audible = 1;
         }
         assert(audible);
     }
