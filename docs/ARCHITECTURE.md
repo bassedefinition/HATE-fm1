@@ -48,7 +48,7 @@ The current hardware-control contract is:
 - GLO → GLOBAL, EDIT → selected-track SOUND page.
 - ALGORITHM selects the active HATE track; PRESETS is the single sound-selection entry point.
 - 4 × 4 clip matrix, four main parts plus twelve provisional DRUM voice mutes, direct scene action.
-- Four encoder mixer-bank routing with persistent labels and values.
+- Four encoder mixer routing with persistent labels and values, live per-track peak meters and explicit mute markers. The main mixer currently exposes only the LEVEL and PAN banks, which are routed across all four tracks.
 
 The logical routes and scan-code translation are host-tested. Exact tactile discoverability, LED visibility and black-key scene assignments still require confirmation on the user's physical board revision.
 
