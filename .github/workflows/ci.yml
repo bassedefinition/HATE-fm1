@@ -1,0 +1,21 @@
+name: HATE host tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests and target UI framebuffer simulation
+        run: make test
+      - name: PC twin
+        run: make twin
+      - name: Upload rendered LIVE UI screens
+        uses: actions/upload-artifact@v4
+        with:
+          name: HATE-UI-snapshots
+          path: build/ui-*.ppm
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,48 @@
+name: HATE FM-1 firmware package
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/**"
+      - "tools/build_fm1.sh"
+      - "tools/audit_fm1_map.py"
+      - ".github/workflows/firmware.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  fm1-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout HATE
+        uses: actions/checkout@v4
+      - name: Set up PI32v2 LLVM toolchain
+        id: pi32v2
+        uses: jvitkauskas/pi32v2-isa/.github/actions/setup-pi32v2@058b89bb835d12b194a9f13f51ec153c1d6cc24b
+        with:
+          version: pi32v2-23.1.5-5
+      - name: Build FM-1 .fwsc
+        run: bash tools/build_fm1.sh
+        env:
+          PI32V2_BIN: ${{ steps.pi32v2.outputs.path }}/bin
+      - name: Upload firmware package
+        uses: actions/upload-artifact@v4
+        with:
+          name: HATE-FM1-diagnostic-fwsc
+          path: build/fm1-target/fm1.fwsc
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload linker map and raw application image for audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: HATE-FM1-link-audit
+          path: |
+            build/fm1-target/sdk.map
+            build/fm1-target/app.bin
+            build/fm1-target/target-audit.txt
+          if-no-files-found: error
+          retention-days: 30
