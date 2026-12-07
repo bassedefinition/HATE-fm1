@@ -1,0 +1,120 @@
+# HATE — LIVE UI specification
+
+**Status:** host-tested LIVE interaction model plus a target diagnostic UI/audio path. Geometry is 240 × 240 pixels. The target now connects seeded DRUM, BASS, DX and SAMPLER clips through a 120 BPM clock and 16th-note launch scheduler to four fixed-point engines; the complete shared mixer, sample import and persistence remain incomplete.
+
+## Shared screen grammar
+
+Every LIVE screen keeps the same regions:
+
+- **Top status (0–25 px):** HATE mark, current view, tempo, transport and a compact queued/playing indicator.
+- **Main area (26–202 px):** one task-focused grid or mixer.
+- **Bottom encoder strip (203–239 px):** K1–K4 labels and values, or a clear key legend when encoders are not the current focus.
+
+The layout is deliberately static and information-dense. The screen does not continuously animate. Pixel effects are short overlays triggered by actual events; all persistent states are visible without animation.
+
+## LIVE destinations
+
+The physical entry points follow the reference firmware grammar: HOME opens MIXER, SAVE opens CLIPS/LAUNCH from anywhere, SEQ opens PART MUTE, GLO opens GLOBAL and EDIT opens the selected track's SOUND page. ALGORITHM selects the active HATE track. PRESETS is the single sound-selection entry point. Its four DRUM kits, four BASS presets, four DX presets and four SAMPLER parameter banks are connected. These top-level routes are owned by one central HATE UI route table.
+
+The clip launcher supports a 4 × 4 availability grid, queued per-track launches, 16th-note quantized activation, last-request-wins replacement before the boundary, synchronized scene launches across populated tracks, and quantized track/all-track stop. Empty cells in a scene leave their tracks unchanged. On the FM-1 target, DRUM, BASS, DX and SAMPLER slot 01 are seeded with 16-step phrases. PLAY queues all four clips together; their events pass through the LIVE scheduler and bounded SPSC queues to the fixed-point engines.
+
+### CLIPS — SAVE short tap (global LAUNCH entry)
+
+- Four rows: DRUM, BASS, DX, SAMPLER.
+- Four columns: clip slots 1–4 (16 total).
+- White keys map to the 4 × 4 grid.
+- A playing clip has a solid track-colour state and a play marker.
+- A queued clip has a stable yellow outline and a queue marker; the marker changes to playing only on the quantized launch.
+- A logical scene-key action (scene 1–4) is implemented in the portable UI model. The FM-1 HAL must map four verified black keys to those scene indices after the physical key map is checked.
+- Clip capture/copy/replace are not overloaded onto normal launch. Destructive replace requires a separate explicit confirmation; ordinary launch never does.
+- Target demo: DRUM, BASS, DX and SAMPLER slot 01 are READY. PLAY queues all four at the same 16th-note boundary. BASS phrase contains accent/slide steps; SAMPLER notes 60–63 select its KICK/SNARE/HAT/CLAP slots.
+
+### PART MUTE — SEQ short tap
+
+One 4 × 4 matrix:
+
+- First row: DRUM, BASS, DX, SAMPLER.
+- Remaining twelve cells: individual DRUM voices (D01–D12 placeholders until the drum architecture defines names/count).
+- White keys toggle the corresponding part immediately.
+- DRUM track mute is independent from its individual voice mutes.
+- A muted cell stays visibly muted after the short feedback animation has ended.
+- Target audio applies whole-track mute to DRUM/BASS/DX/SAMPLER plus individual DRUM-voice mutes.
+- If the DRUM voice count exceeds twelve, use a clearly labelled next/previous voice bank; do not reduce the one-key toggle.
+
+### GLOBAL — GLO short tap
+
+The current target diagnostic view reports the internal 120 BPM clock and physical MASTER-pot value. Tempo editing, external clock, MIDI configuration and project persistence are not yet implemented.
+
+### MIXER — HOME short tap
+
+Main mixer shows four channel strips in a single view:
+
+- DRUM / BASS / DX / SAMPLER.
+- Level meter, numeric level, pan and mute/solo state.
+- K1–K4 map to the four track levels by default.
+- SELECT changes the encoder bank (LEVEL / PAN / SEND / FILTER) with the bank name always visible.
+- MASTER output level is shown in the header and remains available on the physical MASTER pot.
+- A direct drum-voice mixer subview is selected from the same page family; select a voice with a white key, then adjust the focused voice with K1–K4.
+- Target DRUM bus and per-voice level/pan/filter controls, BASS level/filter, DX level and SAMPLER per-slot level/pan are applied. The complete shared physical mixer/master routing, BASS pan/send and FX bus are not yet finished.
+
+## Pixel animation policy
+
+- **Clip launch:** a 3–5 frame pixel burst or wipe, then settle to the static playing marker.
+- **Queued clip:** no looping animation; stable outline and queue glyph.
+- **Mute toggle:** a brief 2–4 frame collapse/pop on the selected cell; the muted icon remains.
+- **Drum hits:** tiny local hit flashes only, capped to avoid full-screen redraw.
+- Target implementation: a three-frame 8 × 8 pixel burst in a 16 × 16 status aperture, triggered by UI actions and kick beat events; animation frames update only that aperture.
+- **Mixer:** no decorative animation; meters are functional and peak warnings are explicit.
+- **View changes:** optional short 2–3 frame pixel wipe, skipped if the UI is busy.
+
+Initial frame counts are design targets, not measured performance guarantees. They must be benchmarked on the host twin and later on the physical FM-1. The audio callback never renders, updates or waits for UI animation.
+
+## Rendering and memory rules
+
+- Draw only the region/tile that changed; do not require a full-screen framebuffer.
+- Use integer pixel coordinates, nearest-neighbour scaling and a small shared palette.
+- Prefer pre-rendered sprite strips or tiny bounded drawing routines.
+- No heap allocation, floating-point particle simulation, unbounded effects or alpha-heavy full-screen compositing.
+- Cap concurrent effects and drop decorative animation before delaying input or audio.
+- Update the display incrementally and asynchronously; never block transport, panel scanning or audio.
+- Every state has a static representation, so animation can be disabled or skipped without losing information.
+- Measure worst-case render time and asset memory with the busiest screen and dense playback.
+
+## Mockups
+
+These are static SVG screen studies at 240 × 240, not a hardware build. CI also exports host-rendered framebuffer snapshots, including the target pixel-burst status effect:
+
+- [CLIPS — 4 × 4 launcher](mockups/live-clips.svg)
+- [PART MUTE — tracks + drum voices](mockups/live-mute.svg)
+- [MIXER — four main channels](mockups/live-mixer.svg)
+
+## Acceptance tests
+
+1. Open each LIVE destination from any page with one short tap.
+2. Launch any of the 16 clips with one key press; queued state appears before launch and playing state after quantization.
+3. Mute/unmute each main track and each drum voice with one key press.
+4. Change each main track level with its corresponding encoder without changing focus.
+5. Change PAN/SEND bank using SELECT and see labels/units before turning K1–K4.
+6. Trigger all visual effects while dense playback runs; no audio deadline miss and no delayed input.
+7. Disable animations; every state remains equally understandable.
+8. Replace a clip only after explicit destructive confirmation; normal launch never prompts.
+
+
+
+### SOUND — EDIT short tap
+
+A dedicated sound-design page is separate from the three always-available LIVE essentials. EDIT opens it with one short tap; no hold or modifier is required. ALGORITHM selects which track is in focus.
+
+- The current target page edits the BASS engine.
+- SELECT cycles three visible banks: OSCILLATOR, FILTER and ENVELOPE.
+- K1–K4 edit the four parameters displayed in the active bank:
+  - OSCILLATOR: mode (ACID / SUB / REESE), waveform (SAW / SQUARE / TRIANGLE), tune and detune.
+  - FILTER: cutoff, resonance, envelope modulation and drive.
+  - ENVELOPE: decay, accent, sub mix and voice level.
+- Mode and waveform are discrete 0–2 values; the other parameters are bounded 0–127 values.
+- BASS sound parameters are transferred through the bounded target parameter queue and applied at audio-block boundaries. Its OSCILLATOR / FILTER / ENVELOPE banks and four factory presets are connected.
+- The 240 × 240 page uses four compact parameter cards with numeric readouts and bars. Pixel feedback is event-driven; there is no continuous animation. The host UI twin captures OSCILLATOR, FILTER and SUB-mode screens as regression artifacts.
+- DRUM SOUND has a KIT overview plus SOURCE (PITCH / NOISE / TONE), HIT (DECAY / PUNCH / CHOKE), AMP (LEVEL / PAN / DRIVE) and MIX (kit-bus LEVEL / PAN / FILTER) banks. All twelve voices are directly selectable; K4 cycles voice focus. Four factory kits set real per-voice parameters; manual edits show CUSTOM.
+- DX SOUND has ALGORITHM (algorithm, feedback, output, operator focus), ENVELOPE (attack, decay, sustain, release) and OPERATOR (ratio, operator level, modulation index, operator focus) banks. The first six white keys select operators 1–6; K4 also cycles operator focus. Four factory DX sounds are connected.
+- SAMPLER SOUND has four sample slots with a cached PCM waveform preview, LEVEL / PAN / PITCH controls and a REGION bank with START / END trim and LOOP; the region page overlays trim points on the waveform. White keys select KICK / SNARE / HAT / CLAP slots; K4 cycles slots. PRESETS cycles four parameter banks. Sample import is not yet exposed in the UI.
+- PRESETS cycles the selected track's factory sound/kit/bank from any page. Manual sound edits mark the current choice CUSTOM; turning PRESETS recalls a factory selection.
