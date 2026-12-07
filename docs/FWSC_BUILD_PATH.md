@@ -4,14 +4,14 @@
 
 ## Latest confirmed diagnostic package
 
-- Target workflow: [HATE FM-1 firmware package](https://github.com/bassedefinition/HATE-fm1/actions/runs/47888206672) — success.
-- Source commit: `0b7be0cf552a3a4584e8535903d71b8ae1698636`.
-- Artifact: `HATE-FM1-diagnostic-fwsc` (artifact ID `16091236583`).
+- Target workflow: [HATE FM-1 firmware package](https://github.com/bassedefinition/HATE-fm1/actions/runs/47888873025) — success.
+- Source commit: `73aea7ad9f6ca1610d0738a1e973f3494721a2c0`.
+- Artifact: `HATE-FM1-diagnostic-fwsc` (artifact ID `16090927866`).
 - Packaged `fm1.fwsc`: 356,916 bytes.
 - Linked application image: `app.bin`, 315,360 bytes.
-- SHA-256 of `fm1.fwsc`: `2ee3aa4707fa0518693f9de66e084a004b8a6ff363da54ef5b4860cf303240f4`.
-- Linker map and audit artifact: `HATE-FM1-link-audit` (artifact ID `16091575193`); the DRUM+BASS+DX+SAMPLER map audit passed, including clock and audio-health state.
-- Host regression run: [HATE host tests](https://github.com/bassedefinition/HATE-fm1/actions/runs/47888206650) — success, including target DSP tests, UI simulation, sampler envelopes, mute markers, tempo/swing controls, clock-accumulator tests, audio-health display and PC twin.
+- SHA-256 of `fm1.fwsc`: `f2982ce7a8fdc9fc89aec170f050704f7ef368cf5d0c7cc84e824ca941693dea`.
+- Linker map and audit artifact: `HATE-FM1-link-audit` (artifact ID `16089279308`); the DRUM+BASS+DX+SAMPLER map audit passed, including clock and audio-health state.
+- Host regression run: [HATE host tests](https://github.com/bassedefinition/HATE-fm1/actions/runs/47888873232) — success, including target DSP tests, UI simulation, sampler envelopes, mute markers, tempo/swing controls, clock-accumulator tests, live audio-health display and PC twin.
 
 The package is a diagnostic build, not a hardware-validated release. The map audit verifies static section placement and known state/queue sizes. The GLOBAL page exposes the platform's peak audio-ISR duration as a percentage of the block budget, plus overrun and short-interval counters; the host screenshot uses synthetic values. No physical-unit readings have yet been collected. Runtime stack high-water and worst-case combined-engine deadline still require measurement. The product identity and updater handshake also require verification against the actual unit. See [RESOURCE_BUDGET.md](RESOURCE_BUDGET.md) for the current RAM/flash snapshot and remaining measurements.
 
