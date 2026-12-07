@@ -1493,6 +1493,20 @@ static void draw_sampler_sound(void)
 
 static void draw_sound(void)
 {
+    if (g_ui.focused_track == HATE_DRUM) {
+        draw_drum_sound();
+        return;
+    }
+    if (g_ui.focused_track == HATE_DX) {
+        draw_dx_sound();
+        return;
+    }
+    if (g_ui.focused_track == HATE_SAMPLER) {
+        draw_sampler_sound();
+        return;
+    }
+    if (g_ui.focused_track != HATE_BASS) return;
+
     static const char *const bank_name[3] = {"OSCILLATOR", "FILTER", "ENVELOPE"};
     static const char *const param_name[3][4] = {
         {"MODE", "WAVE", "TUNE", "DETUNE"},
@@ -1509,28 +1523,7 @@ static void draw_sound(void)
         {g_bass_params_ui.decay, g_bass_params_ui.accent,
          g_bass_params_ui.sub_mix, g_bass_params_ui.level}
     };
-    draw_text(9u, 60u, track_name[g_ui.focused_track], 1u,
-              track_colour[g_ui.focused_track], C_BG);
-    if (g_ui.focused_track == HATE_DRUM) {
-        draw_drum_sound();
-        return;
-    }
-    if (g_ui.focused_track == HATE_DX) {
-        draw_dx_sound();
-        return;
-    }
-    if (g_ui.focused_track == HATE_SAMPLER) {
-        draw_sampler_sound();
-        return;
-    }
-    if (g_ui.focused_track != HATE_BASS) {
-        const char *status = g_ui.focused_track == HATE_DRUM ?
-                             "DRUM ENGINE READY" : "SAMPLER ENGINE NEXT";
-        draw_text(9u, 104u, "SOUND EDITOR", 1u, C_MUTED, C_BG);
-        draw_text(9u, 128u, status, 1u, C_WHITE, C_BG);
-        draw_text(8u, 214u, "TRACK SOUND PAGE NEXT", 1u, C_MUTED, C_BG);
-        return;
-    }
+    draw_text(9u, 60u, track_name[HATE_BASS], 1u, track_colour[HATE_BASS], C_BG);
     draw_text(66u, 60u, bank_name[g_ui.sound_bank], 1u, C_CYAN, C_BG);
     draw_text(166u, 60u, bass_preset_label(), 1u, C_MUTED, C_BG);
 
