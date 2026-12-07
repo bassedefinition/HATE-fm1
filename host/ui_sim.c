@@ -485,8 +485,23 @@ int main(void)
 
     /* If the platform clock is unavailable, show WAIT rather than a false
        zero-percent load reading. */
-    sim_device_clock = 0u;
-    for (unsigned tick = 0; tick < 30u; ++tick) groove_screen_control();
+    {
+        unsigned changed = 0u;
+        uint16_t before[32u * 224u];
+        unsigned index = 0u;
+        for (unsigned y = 168u; y < 200u; ++y)
+            for (unsigned x = 8u; x < 232u; ++x)
+                before[index++] = pixel(x, y);
+        sim_device_clock = 0u;
+        for (unsigned tick = 0; tick < 30u; ++tick) groove_screen_control();
+        index = 0u;
+        for (unsigned y = 168u; y < 200u; ++y) {
+            for (unsigned x = 8u; x < 232u; ++x) {
+                if (before[index++] != pixel(x, y)) ++changed;
+            }
+        }
+        assert(changed > 0u);
+    }
     save_ppm("build/ui-global-audio-health-wait.ppm");
     sim_device_clock = 44118u;
     for (unsigned tick = 0; tick < 30u; ++tick) groove_screen_control();
