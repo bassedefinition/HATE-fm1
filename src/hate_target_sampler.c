@@ -217,8 +217,6 @@ void hate_target_sampler_init(void)
         sampler_slot_mode[slot] = 0u;
         sampler_slot_attack[slot] = 0u;
         sampler_slot_release[slot] = 0u;
-        sampler_slot_attack[slot] = 0u;
-        sampler_slot_release[slot] = 0u;
     }
 }
 
