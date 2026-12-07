@@ -95,6 +95,7 @@ static int32_t master_filter_r;
 static volatile uint8_t kick_count;
 static volatile uint8_t mute_mask_low;
 static volatile uint8_t mute_mask_high;
+static volatile uint8_t drum_peak_level;
 static uint32_t trigger_sequence;
 
 /* One control-task producer and one audio-ISR consumer. Each queue slot is
@@ -109,6 +110,7 @@ void hate_target_dsp_init(void)
     shape_head = 0u;
     shape_tail = 0u;
     kick_count = 0u;
+    drum_peak_level = 0u;
     for (uint8_t voice = 0; voice < HATE_TARGET_DSP_VOICES; ++voice) {
         voice_gain_q15[voice] = 25797u;
         voice_pan_l_q15[voice] = 32767u;
@@ -384,6 +386,7 @@ FM1_AUDIO_CODE int hate_target_dsp_render(int32_t *stereo_q23,
                                            unsigned frames, uint8_t running)
 {
     uint16_t mute_mask = (uint16_t)mute_mask_low | ((uint16_t)mute_mask_high << 8);
+    uint32_t block_peak = 0u;
     if (!stereo_q23 || frames > HATE_TARGET_DSP_MAX_FRAMES) return -1;
 
     apply_param_queue();
@@ -437,8 +440,24 @@ FM1_AUDIO_CODE int hate_target_dsp_render(int32_t *stereo_q23,
         if (left < -32768) left = -32768;
         if (right > 32767) right = 32767;
         if (right < -32768) right = -32768;
+        {
+            uint32_t left_peak = (uint32_t)(left < 0 ? -left : left) << 8;
+            uint32_t right_peak = (uint32_t)(right < 0 ? -right : right) << 8;
+            if (left_peak > block_peak) block_peak = left_peak;
+            if (right_peak > block_peak) block_peak = right_peak;
+        }
         stereo_q23[frame * 2u] = left * 256;
         stereo_q23[frame * 2u + 1u] = right * 256;
     }
+    {
+        uint8_t level = (uint8_t)(block_peak >> 16);
+        if (level > drum_peak_level) drum_peak_level = level;
+        else if (drum_peak_level) drum_peak_level--;
+    }
     return 0;
+}
+
+uint8_t hate_target_dsp_peak_level(void)
+{
+    return drum_peak_level;
 }
