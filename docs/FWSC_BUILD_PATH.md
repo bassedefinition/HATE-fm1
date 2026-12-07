@@ -4,14 +4,14 @@
 
 ## Latest confirmed diagnostic package
 
-- Target workflow: [HATE FM-1 firmware package](https://github.com/bassedefinition/HATE-fm1/actions/runs/47883152574) — success.
-- Source commit: `7b92a772447cbd53054d2fcfdd1f33cbb06ad119`.
-- Artifact: `HATE-FM1-diagnostic-fwsc` (artifact ID `16087729227`).
+- Target workflow: [HATE FM-1 firmware package](https://github.com/bassedefinition/HATE-fm1/actions/runs/47886325244) — success.
+- Source commit: `5a622a981c5cdcf8fa29903cc972caf38802edaf`.
+- Artifact: `HATE-FM1-diagnostic-fwsc` (artifact ID `16089907157`).
 - Packaged `fm1.fwsc`: 352,820 bytes.
-- Linked application image: `app.bin`, 314,080 bytes.
-- SHA-256 of `fm1.fwsc`: `9bc43a9b9b308b76f6951b87569efdff8af838cf3d1e27146dd2b60347b4660e`.
-- Linker map and audit artifact: `HATE-FM1-link-audit` (artifact ID `16088786103`); the DRUM+BASS+DX+SAMPLER map audit passed.
-- Host regression run: [HATE host tests](https://github.com/bassedefinition/HATE-fm1/actions/runs/47883152640) — success, including target DSP tests, UI simulation, sampler envelope tests, mute-marker checks and PC twin.
+- Linked application image: `app.bin`, 314,656 bytes.
+- SHA-256 of `fm1.fwsc`: `954a3530e56f1d1b6b7aaf35773bfe225fd9deb71a77b0cde00329e96babfb6d`.
+- Linker map and audit artifact: `HATE-FM1-link-audit` (artifact ID `16088184814`); the DRUM+BASS+DX+SAMPLER map audit passed.
+- Host regression run: [HATE host tests](https://github.com/bassedefinition/HATE-fm1/actions/runs/47886325320) — success, including target DSP tests, UI simulation, sampler envelope tests, mute-marker checks, global tempo/swing controls and PC twin.
 
 The package is a diagnostic build, not a hardware-validated release. The map audit verifies static section placement and known state/queue sizes; it does not measure runtime stack high-water, worst-case ISR deadline or physical hardware behaviour. The product identity and updater handshake still require verification against the actual unit. See [RESOURCE_BUDGET.md](RESOURCE_BUDGET.md) for the current RAM/flash snapshot and remaining measurements.
 
