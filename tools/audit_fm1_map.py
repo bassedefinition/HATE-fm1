@@ -130,6 +130,12 @@ def main() -> int:
         sampler_render_active = symbol("sampler_render_active")
         sampler_loading = symbol("sampler_loading")
         sampler_peak = symbol("sampler_peak_level")
+        sampler_ui_params = symbol("g_sampler_params")
+        sampler_ui_cache = symbol("g_sampler_param_cache")
+        sampler_ui_sections = [
+            section_containing("hate_target.c.o", ".bss", item)
+            for item in (sampler_ui_params, sampler_ui_cache)
+        ]
         sampler_gain = symbol("sampler_slot_gain_q15")
         sampler_pan_l = symbol("sampler_slot_pan_l_q15")
         sampler_pan_r = symbol("sampler_slot_pan_r_q15")
@@ -275,6 +281,8 @@ def main() -> int:
             ("SAMPLER parameter queue", sampler_param_slots),
             ("SAMPLER mute state", sampler_muted),
             ("SAMPLER peak state", sampler_peak),
+            ("SAMPLER UI parameters", sampler_ui_params),
+            ("SAMPLER UI parameter cache", sampler_ui_cache),
             ("FM-1 app render", app_render),
             ("target DRUM render", dsp_render),
             ("target BASS render", bass_render),
@@ -399,6 +407,8 @@ def main() -> int:
         within("BASS parameter tail", bass_param_tail, bass_param_tail_section)
         within("BASS mute state", bass_muted, bass_muted_section)
         within("BASS peak state", bass_peak, bass_peak_section)
+        within("SAMPLER UI parameters", sampler_ui_params, sampler_ui_sections[0])
+        within("SAMPLER UI parameter cache", sampler_ui_cache, sampler_ui_sections[1])
         for name, sym, sec in zip(
             ("BASS gate active", "BASS gate tick", "BASS params valid",
              "BASS UI params", "BASS UI cache", "UI peak meter cache",
@@ -442,6 +452,8 @@ def main() -> int:
         require(sampler_lengths[2] == 8 and sampler_preview_min[2] == 440 and
                 sampler_preview_max[2] == 440 and sampler_voices[2] <= 128,
                 "SAMPLER length/voice state has unexpected size")
+        require(sampler_ui_params[2] == 32 and sampler_ui_cache[2] == 32,
+                "SAMPLER UI must retain eight byte-sized parameters per slot")
         require(sampler_trigger_slots[2] == 16 and sampler_trigger_velocity[2] == 16 and
                 sampler_param_slots[2] == 16 and sampler_param_levels[2] == 16 and
                 sampler_param_pans[2] == 16 and sampler_param_pitch[2] == 16 and
@@ -534,6 +546,7 @@ def main() -> int:
             f"Master/mute state: {sum(item[2] for item in audio_state[4:13])} bytes",
             f"LIVE runtime state: 0x{live_state[0]:08x}, {live_state[2]} bytes, RAM BSS",
             f"UI peak meters: four byte-sized engine peak holds, UI cache {meter_drawn[2]} bytes",
+            f"SAMPLER UI params/cache: {sampler_ui_params[2]}/{sampler_ui_cache[2]} bytes (8 values per slot)",
             f"RAM0 static sections: data {ram0_data[2]} + BSS {ram0_bss[2]} = {ram0_static} / {ram0_window} bytes",
             f"RAM0 window remainder: {ram0_window - ram0_static} bytes (not a runtime free-RAM measurement)",
             f"RAM0 VMA window: 0x{RAM0_BEGIN:08x}..0x{RAM0_END:08x}",
