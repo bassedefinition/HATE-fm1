@@ -91,14 +91,14 @@ static void test_home_mixer_and_encoder_banks(void)
     assert(a.index == 3u && a.subindex == HATE_UI_MIX_LEVEL && a.value == 3);
 
     a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, 3);
-    assert(a.type == HATE_UI_ACT_MIX_BANK_CHANGED && a.index == HATE_UI_MIX_FILTER);
-    assert(ui.mix_bank == HATE_UI_MIX_FILTER);
+    assert(a.type == HATE_UI_ACT_MIX_BANK_CHANGED && a.index == HATE_UI_MIX_PAN);
+    assert(ui.mix_bank == HATE_UI_MIX_PAN);
     a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_SELECT, -5);
-    assert(a.type == HATE_UI_ACT_MIX_BANK_CHANGED && a.index == HATE_UI_MIX_SEND);
-    assert(ui.mix_bank == HATE_UI_MIX_SEND);
+    assert(a.type == HATE_UI_ACT_MIX_BANK_CHANGED && a.index == HATE_UI_MIX_LEVEL);
+    assert(ui.mix_bank == HATE_UI_MIX_LEVEL);
     a = hate_ui_turn_encoder(&ui, HATE_UI_ENC_K2, -2);
     assert(a.type == HATE_UI_ACT_MIX_TRACK_DELTA);
-    assert(a.index == 1u && a.subindex == HATE_UI_MIX_SEND && a.value == -2);
+    assert(a.index == 1u && a.subindex == HATE_UI_MIX_LEVEL && a.value == -2);
 
     a = hate_ui_press_white_key(&ui, 7u);
     assert(a.type == HATE_UI_ACT_MIX_DRUM_FOCUS && a.index == 3u);
