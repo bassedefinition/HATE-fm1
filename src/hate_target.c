@@ -388,8 +388,6 @@ static void step_preset(uint8_t track, int16_t delta)
         int next = (current + (int)delta) % 4;
         if (next < 0) next += 4;
         apply_drum_kit((uint8_t)next);
-    } else {
-        g_message = "SAMPLER PRESETS NEXT";
     }
     g_flash = 1u;
     g_dirty = 1u;
@@ -592,11 +590,7 @@ static void handle_ui_action(hate_ui_action action)
             }
             break;
         }
-        if (g_ui.focused_track != HATE_BASS) {
-            g_message = "SOUND PAGE NEXT";
-            g_dirty = 1u;
-            break;
-        }
+        if (g_ui.focused_track != HATE_BASS) break;
         switch (action.subindex) {
         case 0u:
             if (action.index == 0u) { parameter = &g_bass_params_ui.mode; max_value = 2u; }
