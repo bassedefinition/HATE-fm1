@@ -46,7 +46,7 @@ Four black-key scene assignments remain deliberately unbound until the actual un
 
 ## Proposed one-tap LIVE mapping
 
-The LIVE destinations adopt the physical grammar already refined in reference firmware, adapted to HATE's four-track model:
+The LIVE destinations use a concise one-tap physical grammar adapted to HATE's four-track model:
 
 | Physical control | HATE short-tap / turn function | Rationale |
 |---|---|---|
